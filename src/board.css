@@ -1,0 +1,193 @@
+/* 首页：几何版式拼贴 */
+
+.home.board {
+  position: relative;
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  background: #fafaf8;
+}
+
+.board-dots {
+  position: absolute;
+  left: 4%;
+  top: 7%;
+  width: 8px;
+  height: 60%;
+  background-image: radial-gradient(circle, rgba(0, 0, 0, 0.22) 2.4px, transparent 3px);
+  background-size: 8px 34px;
+  z-index: 0;
+}
+
+.board-sub {
+  position: absolute;
+  left: -10%;
+  top: 38%;
+  width: 62vw;
+  height: 26vw;
+  border-radius: 50%;
+  background: #d6d5d1;
+  transform: rotate(-12deg);
+  z-index: 0;
+}
+
+.board-sub2 {
+  position: absolute;
+  right: 7%;
+  top: 55%;
+  width: 20vw;
+  height: 20vw;
+  background: #c6c5c1;
+  transform: rotate(7deg);
+  z-index: 0;
+}
+
+.board-main {
+  position: absolute;
+  left: 50%;
+  top: 12%;
+  width: 54vw;
+  height: 54vw;
+  margin-left: -27vw;
+  border-radius: 50%;
+  background: #0d0d0d;
+  z-index: 1;
+}
+
+.board-line {
+  position: absolute;
+  left: 14%;
+  top: 43%;
+  width: 1px;
+  height: 24vh;
+  background: rgba(0, 0, 0, 0.3);
+  z-index: 1;
+}
+
+.board-bar {
+  position: absolute;
+  height: 6px;
+  z-index: 1;
+}
+
+.board-bar-a {
+  left: 16%;
+  top: 42%;
+  width: 22vw;
+  background: #0d0d0d;
+}
+
+.board-bar-b {
+  left: 16%;
+  top: 46%;
+  width: 14vw;
+  background: #b5b4b0;
+}
+
+.board-dot {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #0d0d0d;
+  z-index: 1;
+}
+
+.board-dot-a {
+  right: 12%;
+  top: 29%;
+}
+
+.board-dot-b {
+  right: 21%;
+  top: 37%;
+  width: 7px;
+  height: 7px;
+}
+
+.board-dot-c {
+  right: 8%;
+  top: 43%;
+  width: 14px;
+  height: 14px;
+  background: #b5b4b0;
+}
+
+.board-title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 27%;
+  z-index: 2;
+  text-align: center;
+  color: #ffffff;
+  font-family: 'Songti SC', Georgia, 'Times New Roman', serif;
+  font-size: 26px;
+  letter-spacing: 0.06em;
+}
+
+.board-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 63%;
+  z-index: 2;
+  text-align: center;
+  font-size: 11px;
+  color: #8f8f8f;
+  letter-spacing: 0.1em;
+}
+
+.board-recent {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 72%;
+  z-index: 2;
+}
+
+.board-num {
+  font-size: 10px;
+  color: #a5a5a5;
+  letter-spacing: 0.1em;
+  margin-bottom: 6px;
+}
+
+.board-recent-title {
+  font-size: 11px;
+  color: #0d0d0d;
+  letter-spacing: 0.12em;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+.board-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  font-size: 12px;
+}
+
+.board-row:last-child {
+  border-bottom: 0;
+}
+
+.board-name {
+  color: #0d0d0d;
+}
+
+.board-text {
+  flex: 1;
+  color: #9b9b9b;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.board-time {
+  color: #c4c4c4;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
