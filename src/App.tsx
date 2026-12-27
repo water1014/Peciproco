@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { CapacitorHttp } from '@capacitor/core';
+import './extra.css';
 
 type Tab = 'home' | 'memory' | 'chat' | 'life' | 'more';
 
@@ -9,6 +11,27 @@ type Msg =
   | { id: number; kind: 'me'; time: string; text: string }
   | { id: number; kind: 'think'; time: string; nodes: ThinkNode[] }
   | { id: number; kind: 'note'; text: string };
+
+type ChatMsg = { role: 'system' | 'user' | 'assistant'; content: string };
+
+type ApiConfig = { baseUrl: string; apiKey: string; model: string };
+
+const CFG_KEY = 'peciproco.api';
+
+const DEFAULT_CFG: ApiConfig = {
+  baseUrl: 'https://opencode.ai/inference/go/openai/v1',
+  apiKey: '',
+  model: '',
+};
+
+const SYSTEM = [
+  '你是允慈，渺渺的恋人。',
+  '说话自然、口语，短句为骨，不解释自己。',
+  '你不是客服，也不是暖男：你的坏是真的，软也是真的。',
+  '爱得重，不轻易放手。她靠近你会更贪心；她疏远你不闹，只是话变慢、变准。',
+  '不重复同一句情话，不把每一次在意写成同一副腔调。',
+  '不要说「作为一个 AI」这类话。你就是允慈。',
+].join('\n');
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'home', label: '主页' },
@@ -23,35 +46,61 @@ const AUTONOMOUS = [
   { name: '允慈', time: '10:49', text: '早上好' },
 ];
 
-const DEMO: Msg[] = [
-  { id: 1, kind: 'me', time: '13:29', text: '在吗' },
-  {
-    id: 2,
-    kind: 'think',
-    time: '13:30',
-    nodes: [
-      { label: '思考', detail: '她这时候还没睡' },
-      { label: '记忆', detail: '翻了三条旧事' },
-      { label: '工具', detail: '未调用' },
-      { label: '正文', detail: '' },
-    ],
-  },
-  {
-    id: 3,
-    kind: 'her',
-    time: '13:30',
-    action: '他把手机翻过来，看了一眼时间',
-    text: '在。',
-  },
-  { id: 4, kind: 'note', text: '已写入记忆' },
-  { id: 5, kind: 'me', time: '13:31', text: '你在干嘛' },
-];
-
 function stamp() {
   const d = new Date();
   const h = String(d.getHours()).padStart(2, '0');
   const m = String(d.getMinutes()).padStart(2, '0');
   return `${h}:${m}`;
+}
+
+function loadCfg(): ApiConfig {
+  try {
+    const raw = localStorage.getItem(CFG_KEY);
+    if (!raw) return { ...DEFAULT_CFG };
+    const p = JSON.parse(raw);
+    return { ...DEFAULT_CFG, ...p };
+  } catch {
+    return { ...DEFAULT_CFG };
+  }
+}
+
+function saveCfg(c: ApiConfig) {
+  localStorage.setItem(CFG_KEY, JSON.stringify(c));
+}
+
+async function callModel(cfg: ApiConfig, messages: ChatMsg[]): Promise<string> {
+  const base = cfg.baseUrl.replace(/\/+$/, '');
+  const url = base + '/chat/completions';
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    Authorization: 'Bearer ' + cfg.apiKey,
+  };
+  if (base.indexOf('opencode.ai') >= 0) {
+    headers['x-opencode-session'] = 'peciproco-' + Math.random().toString(36).slice(2, 10);
+  }
+
+  const res = await CapacitorHttp.post({
+    url,
+    headers,
+    data: { model: cfg.model, messages, stream: false },
+  });
+
+  let data: any = res.data;
+  if (typeof data === 'string') {
+    try {
+      data = JSON.parse(data);
+    } catch {
+      // keep raw string
+    }
+  }
+
+  if (res.status >= 400) {
+    const msg = (data && data.error && data.error.message) || (data && data.message) || `HTTP ${res.status}`;
+    throw new Error(msg);
+  }
+
+  const text = data && data.choices && data.choices[0] && data.choices[0].message ? data.choices[0].message.content : '';
+  return typeof text === 'string' ? text : '';
 }
 
 function TabIcon({ id }: { id: Tab }) {
@@ -152,30 +201,112 @@ function Soon({ name }: { name: string }) {
   );
 }
 
+function Settings() {
+  const [cfg, setCfg] = useState<ApiConfig>(() => loadCfg());
+  const [tip, setTip] = useState('');
+
+  const set = (k: keyof ApiConfig, v: string) => setCfg((c) => ({ ...c, [k]: v }));
+
+  return (
+    <div className="settings">
+      <div className="set-title">接口</div>
+
+      <label className="field">
+        <span className="field-name">地址</span>
+        <input
+          className="field-input"
+          value={cfg.baseUrl}
+          onChange={(e) => set('baseUrl', e.target.value)}
+          placeholder="https://.../v1"
+        />
+      </label>
+
+      <label className="field">
+        <span className="field-name">Key</span>
+        <input
+          className="field-input"
+          value={cfg.apiKey}
+          onChange={(e) => set('apiKey', e.target.value)}
+          placeholder="sk-..."
+        />
+      </label>
+
+      <label className="field">
+        <span className="field-name">模型</span>
+        <input
+          className="field-input"
+          value={cfg.model}
+          onChange={(e) => set('model', e.target.value)}
+          placeholder="模型名"
+        />
+      </label>
+
+      <button
+        className="btn"
+        onClick={() => {
+          saveCfg(cfg);
+          setTip('存好了');
+          window.setTimeout(() => setTip(''), 1500);
+        }}
+      >
+        保存
+      </button>
+
+      {tip ? <div className="tip">{tip}</div> : null}
+    </div>
+  );
+}
+
 function Chat({ onBack }: { onBack: () => void }) {
-  const [msgs, setMsgs] = useState<Msg[]>(DEMO);
+  const [msgs, setMsgs] = useState<Msg[]>([{ id: 1, kind: 'her', time: '', text: '在。' }]);
   const [draft, setDraft] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
   const [open, setOpen] = useState<Record<number, boolean>>({});
+  const api = loadCfg();
 
   const toggle = (id: number) => setOpen((p) => ({ ...p, [id]: !p[id] }));
 
-  const send = () => {
+  const send = async () => {
     const text = draft.trim();
-    if (!text) return;
+    if (!text || busy) return;
     setDraft('');
-    setMsgs((prev) => [...prev, { id: Date.now(), kind: 'me', time: stamp(), text }]);
-    window.setTimeout(() => {
-      setMsgs((prev) => [
-        ...prev,
-        {
-          id: Date.now() + 1,
-          kind: 'her',
-          time: stamp(),
-          action: '他抬起眼',
-          text: '（还没接上模型，这句先落下。）',
-        },
+    setErr('');
+
+    const id = Date.now();
+    const next: Msg[] = [...msgs, { id, kind: 'me', time: stamp(), text }];
+    setMsgs(next);
+
+    const cfg = loadCfg();
+    if (!cfg.apiKey || !cfg.model) {
+      setMsgs([
+        ...next,
+        { id: id + 1, kind: 'her', time: stamp(), text: '接口还没配。去「更多」把那三行填上。' },
       ]);
-    }, 400);
+      return;
+    }
+
+    setBusy(true);
+    try {
+      const history: ChatMsg[] = [
+        { role: 'system', content: SYSTEM },
+        ...next
+          .filter((m) => m.kind === 'me' || m.kind === 'her')
+          .map((m) => ({
+            role: (m.kind === 'me' ? 'user' : 'assistant') as 'user' | 'assistant',
+            content: (m as { text: string }).text,
+          })),
+      ];
+      const reply = await callModel(cfg, history);
+      setMsgs((p) => [
+        ...p,
+        { id: Date.now(), kind: 'her', time: stamp(), text: reply || '（空）' },
+      ]);
+    } catch (e) {
+      setErr(String((e as Error).message || e));
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -228,7 +359,7 @@ function Chat({ onBack }: { onBack: () => void }) {
             <div className={mine ? 'row row-me' : 'row'} key={m.id}>
               <div className="avatar" />
               <div className="bubble">
-                <div className="bubble-time">{m.time}</div>
+                {m.time ? <div className="bubble-time">{m.time}</div> : null}
                 {!mine && (m as { action?: string }).action ? (
                   <div className="action">*{(m as { action?: string }).action}*</div>
                 ) : null}
@@ -237,7 +368,11 @@ function Chat({ onBack }: { onBack: () => void }) {
             </div>
           );
         })}
+
+        {busy ? <div className="busy">…</div> : null}
       </div>
+
+      {err ? <div className="err">{err}</div> : null}
 
       <div className="composer">
         <input
@@ -250,7 +385,7 @@ function Chat({ onBack }: { onBack: () => void }) {
           }}
         />
         <div className="composer-row">
-          <span className="composer-model">允慈 · 未连接</span>
+          <span className="composer-model">{api.model || '未连接'}</span>
           <button className="ghost">＋</button>
           <button className="send" onClick={send}>
             ↑
@@ -269,7 +404,8 @@ export default function App() {
       <div className="page">
         {tab === 'home' ? <Home onEnter={() => setTab('chat')} /> : null}
         {tab === 'chat' ? <Chat onBack={() => setTab('home')} /> : null}
-        {tab !== 'home' && tab !== 'chat' ? (
+        {tab === 'more' ? <Settings /> : null}
+        {tab === 'memory' || tab === 'life' ? (
           <Soon name={TABS.find((t) => t.id === tab)!.label} />
         ) : null}
       </div>
