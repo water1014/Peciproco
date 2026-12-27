@@ -1,4 +1,4 @@
-/* 首页：几何版式拼贴 */
+/* 首页：照着版式模板拼自己的素材 */
 
 .home.board {
   position: relative;
@@ -21,46 +21,39 @@
 
 .board-sub {
   position: absolute;
-  left: -10%;
-  top: 38%;
-  width: 62vw;
-  height: 26vw;
+  left: -12%;
+  top: 41%;
+  width: 60vw;
+  height: 24vw;
   border-radius: 50%;
-  background: #d6d5d1;
+  background: #dcdbd7;
   transform: rotate(-12deg);
-  z-index: 0;
-}
-
-.board-sub2 {
-  position: absolute;
-  right: 7%;
-  top: 55%;
-  width: 20vw;
-  height: 20vw;
-  background: #c6c5c1;
-  transform: rotate(7deg);
   z-index: 0;
 }
 
 .board-main {
   position: absolute;
   left: 50%;
-  top: 12%;
-  width: 54vw;
-  height: 54vw;
-  margin-left: -27vw;
+  top: 11%;
+  width: 56vw;
+  height: 56vw;
+  margin-left: -28vw;
   border-radius: 50%;
-  background: #0d0d0d;
+  background-color: #0a0a0a;
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center 28%;
+  filter: grayscale(1) contrast(1.06);
   z-index: 1;
 }
 
 .board-line {
   position: absolute;
   left: 14%;
-  top: 43%;
+  top: 46%;
   width: 1px;
-  height: 24vh;
-  background: rgba(0, 0, 0, 0.3);
+  height: 20vh;
+  background: rgba(0, 0, 0, 0.28);
   z-index: 1;
 }
 
@@ -72,44 +65,44 @@
 
 .board-bar-a {
   left: 16%;
-  top: 42%;
+  top: 45%;
   width: 22vw;
   background: #0d0d0d;
 }
 
 .board-bar-b {
   left: 16%;
-  top: 46%;
+  top: 49%;
   width: 14vw;
   background: #b5b4b0;
 }
 
 .board-dot {
   position: absolute;
-  width: 11px;
-  height: 11px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
   background: #0d0d0d;
   z-index: 1;
 }
 
 .board-dot-a {
-  right: 12%;
-  top: 29%;
+  right: 10%;
+  top: 26%;
 }
 
 .board-dot-b {
-  right: 21%;
-  top: 37%;
-  width: 7px;
-  height: 7px;
+  right: 19%;
+  top: 33%;
+  width: 6px;
+  height: 6px;
 }
 
 .board-dot-c {
-  right: 8%;
-  top: 43%;
-  width: 14px;
-  height: 14px;
+  right: 7%;
+  top: 38%;
+  width: 13px;
+  height: 13px;
   background: #b5b4b0;
 }
 
@@ -117,21 +110,22 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: 27%;
-  z-index: 2;
+  top: 29%;
+  z-index: 3;
   text-align: center;
   color: #ffffff;
   font-family: 'Songti SC', Georgia, 'Times New Roman', serif;
-  font-size: 26px;
+  font-size: 24px;
   letter-spacing: 0.06em;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
 }
 
 .board-hint {
   position: absolute;
   left: 0;
   right: 0;
-  top: 63%;
-  z-index: 2;
+  top: 64%;
+  z-index: 3;
   text-align: center;
   font-size: 11px;
   color: #8f8f8f;
@@ -142,8 +136,8 @@
   position: absolute;
   left: 8%;
   right: 8%;
-  top: 72%;
-  z-index: 2;
+  top: 73%;
+  z-index: 3;
 }
 
 .board-num {
@@ -190,4 +184,37 @@
   color: #c4c4c4;
   font-size: 11px;
   font-variant-numeric: tabular-nums;
+}
+
+/* 贴上去的素材 */
+
+.board-lily {
+  position: absolute;
+  right: -8%;
+  top: 40%;
+  width: 34vw;
+  height: 34vw;
+  background-repeat: no-repeat;
+  background-size: 200% 400%;
+  background-position: 0% 0%;
+  mix-blend-mode: multiply;
+  transform: rotate(10deg);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.board-dotart {
+  position: absolute;
+  left: 2%;
+  top: 53%;
+  width: 25vw;
+  height: 25vw;
+  border-radius: 50%;
+  background-repeat: no-repeat;
+  background-size: 200% 300%;
+  background-position: 100% 0%;
+  mix-blend-mode: multiply;
+  transform: rotate(-7deg);
+  z-index: 2;
+  pointer-events: none;
 }
