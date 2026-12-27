@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { CapacitorHttp } from '@capacitor/core';
 import './extra.css';
-import './collage.css';
+import './board.css';
 
 type Tab = 'home' | 'memory' | 'chat' | 'life' | 'more';
 
@@ -176,7 +176,7 @@ function Home({ onEnter }: { onEnter: () => void }) {
 
   return (
     <div
-      className="home collage"
+      className="home board"
       onPointerDown={(e) => {
         down.current = { x: e.clientX, y: e.clientY };
       }}
@@ -186,36 +186,28 @@ function Home({ onEnter }: { onEnter: () => void }) {
         onEnter();
       }}
     >
-      <div className="collage-photo-wrap">
-        <div
-          className="collage-photo"
-          style={{ backgroundImage: 'url(img/1798395065813.png)' }}
-        />
-        <div className="tape" />
-      </div>
+      <div className="board-dots" />
+      <div className="board-sub" />
+      <div className="board-sub2" />
+      <div className="board-main" />
+      <div className="board-line" />
+      <div className="board-bar board-bar-a" />
+      <div className="board-bar board-bar-b" />
+      <div className="board-dot board-dot-a" />
+      <div className="board-dot board-dot-b" />
+      <div className="board-dot board-dot-c" />
 
-      <div className="collage-title-card">
-        <div className="collage-title">still here.</div>
-        <div className="collage-hint">点击任意空白处 · 开始对话</div>
-      </div>
+      <div className="board-title">[ still here. ]</div>
+      <div className="board-hint">点击任意空白处 · 开始对话</div>
 
-      <div
-        className="sticker sticker-lily"
-        style={{ backgroundImage: 'url(img/1798395153516.png)' }}
-      />
-
-      <div
-        className="sticker sticker-cage"
-        style={{ backgroundImage: 'url(img/1798394952476.png)' }}
-      />
-
-      <div className="note-paper">
-        <div className="note-head">近期自主消息</div>
+      <div className="board-recent">
+        <div className="board-num">[ 01 ]</div>
+        <div className="board-recent-title">近期自主消息</div>
         {AUTONOMOUS.map((a, i) => (
-          <div className="note-row" key={i}>
-            <span className="note-name">{a.name}</span>
-            <span className="note-text">{a.text}</span>
-            <span className="note-time">{a.time}</span>
+          <div className="board-row" key={i}>
+            <span className="board-name">{a.name}</span>
+            <span className="board-text">{a.text}</span>
+            <span className="board-time">{a.time}</span>
           </div>
         ))}
       </div>
