@@ -1,0 +1,9 @@
+{
+  "appId": "com.aetheros.peciproco",
+  "appName": "Peciproco",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": true
+  }
+}
