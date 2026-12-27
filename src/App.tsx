@@ -1,6 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CapacitorHttp } from '@capacitor/core';
+import * as THREE from 'three';
 import './extra.css';
+import './home3d.css';
 
 type Tab = 'home' | 'memory' | 'chat' | 'life' | 'more';
 
@@ -103,6 +105,115 @@ async function callModel(cfg: ApiConfig, messages: ChatMsg[]): Promise<string> {
   return typeof text === 'string' ? text : '';
 }
 
+function Splash3D() {
+  const host = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const el = host.current;
+    if (!el) return;
+
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    } catch {
+      return;
+    }
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(el.clientWidth, el.clientHeight);
+    el.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45, el.clientWidth / Math.max(el.clientHeight, 1), 0.1, 200);
+    camera.position.z = 6.4;
+
+    const geo = new THREE.IcosahedronGeometry(1.9, 1);
+    const edges = new THREE.EdgesGeometry(geo);
+    const lineMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55 });
+    const line = new THREE.LineSegments(edges, lineMat);
+    scene.add(line);
+
+    const count = 280;
+    const pos = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      pos[i * 3] = (Math.random() - 0.5) * 16;
+      pos[i * 3 + 1] = (Math.random() - 0.5) * 16;
+      pos[i * 3 + 2] = (Math.random() - 0.5) * 16;
+    }
+    const pgeo = new THREE.BufferGeometry();
+    pgeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const pmat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.028, transparent: true, opacity: 0.5 });
+    const points = new THREE.Points(pgeo, pmat);
+    scene.add(points);
+
+    let raf = 0;
+    let dragging = false;
+    let lastX = 0;
+    let lastY = 0;
+    let velY = 0.0016;
+    let velX = 0.0006;
+
+    const onDown = (e: PointerEvent) => {
+      dragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+    };
+    const onMove = (e: PointerEvent) => {
+      if (!dragging) return;
+      velY = (e.clientX - lastX) * 0.00014;
+      velX = (e.clientY - lastY) * 0.00014;
+      lastX = e.clientX;
+      lastY = e.clientY;
+    };
+    const onUp = () => {
+      dragging = false;
+    };
+
+    el.addEventListener('pointerdown', onDown);
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+
+    const tick = () => {
+      raf = requestAnimationFrame(tick);
+      if (!dragging) {
+        velY += (0.0016 - velY) * 0.02;
+        velX += (0.0006 - velX) * 0.02;
+      }
+      line.rotation.y += velY;
+      line.rotation.x += velX;
+      points.rotation.y -= velY * 0.25;
+      renderer.render(scene, camera);
+    };
+    tick();
+
+    const onResize = () => {
+      const w = el.clientWidth;
+      const h = Math.max(el.clientHeight, 1);
+      renderer.setSize(w, h);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    };
+    window.addEventListener('resize', onResize);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('resize', onResize);
+      el.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      geo.dispose();
+      edges.dispose();
+      lineMat.dispose();
+      pgeo.dispose();
+      pmat.dispose();
+      renderer.dispose();
+      if (renderer.domElement.parentNode === el) el.removeChild(renderer.domElement);
+    };
+  }, []);
+
+  return <div className="splash3d" ref={host} />;
+}
+
 function TabIcon({ id }: { id: Tab }) {
   const p = {
     width: 19,
@@ -153,9 +264,9 @@ function TabIcon({ id }: { id: Tab }) {
   );
 }
 
-function TabBar({ tab, onChange }: { tab: Tab; onChange: (t: Tab) => void }) {
+function TabBar({ tab, onChange, dark }: { tab: Tab; onChange: (t: Tab) => void; dark?: boolean }) {
   return (
-    <div className="tabbar">
+    <div className={dark ? 'tabbar tabbar-dark' : 'tabbar'}>
       {TABS.map((t) => (
         <button
           key={t.id}
@@ -171,8 +282,22 @@ function TabBar({ tab, onChange }: { tab: Tab; onChange: (t: Tab) => void }) {
 }
 
 function Home({ onEnter }: { onEnter: () => void }) {
+  const down = useRef<{ x: number; y: number } | null>(null);
+
   return (
-    <div className="home" onClick={onEnter}>
+    <div
+      className="home home-dark"
+      onPointerDown={(e) => {
+        down.current = { x: e.clientX, y: e.clientY };
+      }}
+      onClick={(e) => {
+        const d = down.current;
+        if (d && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12) return;
+        onEnter();
+      }}
+    >
+      <Splash3D />
+
       <div className="splash">
         <div className="splash-text">still here.</div>
         <div className="splash-hint">点击任意空白处 · 开始对话</div>
@@ -409,7 +534,7 @@ export default function App() {
           <Soon name={TABS.find((t) => t.id === tab)!.label} />
         ) : null}
       </div>
-      {tab === 'chat' ? null : <TabBar tab={tab} onChange={setTab} />}
+      {tab === 'chat' ? null : <TabBar tab={tab} onChange={setTab} dark={tab === 'home'} />}
     </div>
   );
 }
