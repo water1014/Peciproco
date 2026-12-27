@@ -188,14 +188,27 @@ function Home({ onEnter }: { onEnter: () => void }) {
     >
       <div className="board-dots" />
       <div className="board-sub" />
-      <div className="board-sub2" />
-      <div className="board-main" />
+
+      <div
+        className="board-main"
+        style={{ backgroundImage: 'url(img/1798395065813.png)' }}
+      />
+
       <div className="board-line" />
       <div className="board-bar board-bar-a" />
       <div className="board-bar board-bar-b" />
       <div className="board-dot board-dot-a" />
       <div className="board-dot board-dot-b" />
       <div className="board-dot board-dot-c" />
+
+      <div
+        className="board-lily"
+        style={{ backgroundImage: 'url(img/1798395153516.png)' }}
+      />
+      <div
+        className="board-dotart"
+        style={{ backgroundImage: 'url(img/1798394945563.png)' }}
+      />
 
       <div className="board-title">[ still here. ]</div>
       <div className="board-hint">点击任意空白处 · 开始对话</div>
