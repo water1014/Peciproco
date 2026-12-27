@@ -1,0 +1,101 @@
+name: build-android
+
+on:
+  push:
+    paths:
+      - '.github/workflows/build-android.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install dependencies
+        run: pnpm install --no-frozen-lockfile
+
+      - name: Build web (capacitor mode)
+        run: npx vite build --mode capacitor
+
+      - name: Add Android platform
+        run: |
+          if [ ! -d android ]; then npx cap add android; fi
+
+      - name: Permissions
+        run: |
+          MANIFEST=android/app/src/main/AndroidManifest.xml
+          for PERM in POST_NOTIFICATIONS WAKE_LOCK FOREGROUND_SERVICE SCHEDULE_EXACT_ALARM USE_EXACT_ALARM ACCESS_NETWORK_STATE VIBRATE REQUEST_IGNORE_BATTERY_OPTIMIZATIONS SYSTEM_ALERT_WINDOW; do
+            grep -q "permission.$PERM" "$MANIFEST" || sed -i "s|<application|<uses-permission android:name=\"android.permission.$PERM\" />\n    <application|" "$MANIFEST"
+          done
+
+      - name: Sync app name
+        run: |
+          STRINGS=android/app/src/main/res/values/strings.xml
+          MANIFEST=android/app/src/main/AndroidManifest.xml
+          sed -i 's|<string name="app_name">[^<]*</string>|<string name="app_name">Peciproco</string>|' "$STRINGS"
+          sed -i 's|<string name="title_activity_main">[^<]*</string>|<string name="title_activity_main">Peciproco</string>|' "$STRINGS"
+          sed -i 's|android:label="[^"]*"|android:label="@string/app_name"|g' "$MANIFEST"
+          grep -n 'app_name' "$STRINGS" || true
+
+      - name: Capacitor sync
+        run: npx cap sync android
+
+      - name: Build APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Sign APK with the fixed key
+        run: |
+          set -e
+          KS="$GITHUB_WORKSPACE/signing/peciproco.keystore"
+          if [ ! -f "$KS" ]; then
+            mkdir -p "$GITHUB_WORKSPACE/signing"
+            if [ -f "$KS.b64" ]; then
+              base64 -d "$KS.b64" > "$KS"
+            else
+              keytool -genkeypair -keystore "$KS" -alias peciproco -keyalg RSA -keysize 2048 -validity 10000 -storepass peciproco123 -keypass peciproco123 -dname "CN=Peciproco, O=Peciproco, C=CN"
+              base64 "$KS" > "$KS.b64"
+            fi
+          fi
+          BT=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
+          echo "build-tools: $BT"
+          cd android/app/build/outputs/apk/debug
+          "$ANDROID_HOME/build-tools/$BT/apksigner" sign --ks "$KS" --ks-key-alias peciproco --ks-pass pass:peciproco123 --key-pass pass:peciproco123 app-debug.apk
+          "$ANDROID_HOME/build-tools/$BT/apksigner" verify --print-certs app-debug.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: peciproco-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+      - name: Commit signing key
+        if: always()
+        run: |
+          git config user.name 'peciproco-bot'
+          git config user.email 'peciproco-bot@users.noreply.github.com'
+          git add -A signing || true
+          if ! git diff --cached --quiet; then
+            git commit -m '固定签名：signing/peciproco.keystore' || true
+            git push || true
+          fi
