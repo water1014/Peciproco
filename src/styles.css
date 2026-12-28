@@ -1,12 +1,15 @@
 :root {
-  --bg: #ffffff;
-  --ink: #111111;
-  --mute: #9b9b9b;
-  --line: rgba(0, 0, 0, 0.08);
+  --text: #ffffff;
+  --sub: #a1a1aa;
+  --smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --app-size: 56px;
+  --icon-radius: 17px;
 }
 
 * {
   box-sizing: border-box;
+  margin: 0;
+  padding: 0;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -15,37 +18,227 @@ body,
 #root {
   height: 100%;
   margin: 0;
+  overflow: hidden;
 }
 
 body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--ink);
-  font-family: -apple-system, 'PingFang SC', 'Noto Sans CJK SC', system-ui, sans-serif;
-  font-size: 14px;
-  line-height: 1.55;
-  -webkit-font-smoothing: antialiased;
+  background: #09090b;
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
   overscroll-behavior: none;
 }
 
-.blank {
+.phone {
+  position: relative;
   height: 100%;
-  padding: calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  padding-top: max(20px, env(safe-area-inset-top));
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.wallpaper {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: #09090b;
+  background-size: cover;
+  background-position: center 25%;
+  background-repeat: no-repeat;
+  filter: grayscale(1) contrast(1.05) brightness(0.72);
+}
+
+.wallpaper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(9, 9, 11, 0.55) 0%,
+    rgba(9, 9, 11, 0.2) 42%,
+    rgba(9, 9, 11, 0.78) 100%
+  );
+}
+
+.home-screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+}
+
+.desktop-viewport {
+  flex: 1;
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+}
+
+.desktop-track {
+  display: flex;
+  height: 100%;
+  width: 100%;
+}
+
+.desktop-page {
+  width: 100%;
+  height: 100%;
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(5, calc(var(--app-size) * 80 / 56));
+  align-content: center;
+  padding: 0 16px;
+  gap: calc(var(--app-size) * 10 / 56) calc(var(--app-size) * 8 / 56);
+}
+
+/* 图标 */
+
+.app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.app-icon {
+  width: var(--app-size);
+  height: var(--app-size);
+  border-radius: var(--icon-radius);
+  display: grid;
+  place-items: center;
+  color: #e4e4e7;
+  background: rgba(255, 255, 255, 0.07);
+  border: 0.5px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 0.8px 1px rgba(255, 255, 255, 0.3), 0 6px 16px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: transform 0.18s var(--smooth);
+}
+
+.app:active .app-icon {
+  transform: scale(0.94);
+}
+
+.app-label {
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  color: #e4e4e7;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+}
+
+/* 分页点 */
+
+.pagination-bar {
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 6px;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  margin: 0 4px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.dot.active {
+  background: rgba(255, 255, 255, 0.85);
+  transform: scale(1.2);
+}
+
+/* Dock */
+
+.dock-wrapper {
+  padding: 0 16px calc(max(24px, env(safe-area-inset-bottom)) + 24px);
+  display: flex;
+  justify-content: center;
+}
+
+.dock {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 86px;
+  padding: 0 14px;
+  border-radius: 32px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 0.5px solid rgba(255, 255, 255, 0.18);
+  border-top: 0.75px solid rgba(255, 255, 255, 0.4);
+  box-shadow: inset 0 0.8px 1px rgba(255, 255, 255, 0.45),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.08), 0 24px 50px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+}
+
+.dock .app-label {
+  display: none;
+}
+
+/* 打开的 App 页 */
+
+.app-screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: rgba(9, 9, 11, 0.88);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  padding-top: max(20px, env(safe-area-inset-top));
+  z-index: 5;
+}
+
+.app-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px 10px;
+}
+
+.app-back {
+  border: 0;
+  background: rgba(255, 255, 255, 0.08);
+  color: #e4e4e7;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.app-title {
+  font-size: 14px;
+  letter-spacing: 0.1em;
+  color: #e4e4e7;
+}
+
+.app-body {
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 14px;
+  gap: 10px;
 }
 
-.blank-word {
-  font-family: 'Songti SC', Georgia, 'Times New Roman', serif;
-  font-size: 26px;
-  letter-spacing: 0.04em;
-}
-
-.blank-hint {
-  font-size: 11px;
-  color: var(--mute);
+.app-todo {
+  font-size: 12px;
+  color: #a1a1aa;
   letter-spacing: 0.1em;
 }
