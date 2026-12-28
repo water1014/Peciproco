@@ -1,7 +1,7 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CapacitorHttp } from '@capacitor/core';
 import './extra.css';
-import './board.css';
+import './home2.css';
 
 type Tab = 'home' | 'memory' | 'chat' | 'life' | 'more';
 
@@ -47,11 +47,36 @@ const AUTONOMOUS = [
   { name: '允慈', time: '10:49', text: '早上好' },
 ];
 
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MONTHS = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
 function stamp() {
   const d = new Date();
   const h = String(d.getHours()).padStart(2, '0');
   const m = String(d.getMinutes()).padStart(2, '0');
   return `${h}:${m}`;
+}
+
+function useClock() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const t = setInterval(() => setNow(new Date()), 20000);
+    return () => clearInterval(t);
+  }, []);
+  return now;
 }
 
 function loadCfg(): ApiConfig {
@@ -156,7 +181,7 @@ function TabIcon({ id }: { id: Tab }) {
 
 function TabBar({ tab, onChange }: { tab: Tab; onChange: (t: Tab) => void }) {
   return (
-    <div className="tabbar">
+    <div className="tabbar pill">
       {TABS.map((t) => (
         <button
           key={t.id}
@@ -173,10 +198,13 @@ function TabBar({ tab, onChange }: { tab: Tab; onChange: (t: Tab) => void }) {
 
 function Home({ onEnter }: { onEnter: () => void }) {
   const down = useRef<{ x: number; y: number } | null>(null);
+  const now = useClock();
+  const hh = String(now.getHours()).padStart(2, '0');
+  const mm = String(now.getMinutes()).padStart(2, '0');
 
   return (
     <div
-      className="home board"
+      className="home light"
       onPointerDown={(e) => {
         down.current = { x: e.clientX, y: e.clientY };
       }}
@@ -186,43 +214,34 @@ function Home({ onEnter }: { onEnter: () => void }) {
         onEnter();
       }}
     >
-      <div className="board-dots" />
-      <div className="board-sub" />
+      <div className="home-light-bg" />
 
-      <div
-        className="board-main"
-        style={{ backgroundImage: 'url(img/1798395065813.png)' }}
-      />
+      <div className="home-top">
+        <div className="home-date">
+          {WEEKDAYS[now.getDay()]}, {MONTHS[now.getMonth()]} {now.getDate()}
+        </div>
+        <div className="home-clock">
+          {hh}:{mm}
+        </div>
+      </div>
 
-      <div className="board-line" />
-      <div className="board-bar board-bar-a" />
-      <div className="board-bar board-bar-b" />
-      <div className="board-dot board-dot-a" />
-      <div className="board-dot board-dot-b" />
-      <div className="board-dot board-dot-c" />
-
-      <div
-        className="board-lily"
-        style={{ backgroundImage: 'url(img/1798395153516.png)' }}
-      />
-      <div
-        className="board-dotart"
-        style={{ backgroundImage: 'url(img/1798394945563.png)' }}
-      />
-
-      <div className="board-title">[ still here. ]</div>
-      <div className="board-hint">点击任意空白处 · 开始对话</div>
-
-      <div className="board-recent">
-        <div className="board-num">[ 01 ]</div>
-        <div className="board-recent-title">近期自主消息</div>
+      <div className="home-cards">
         {AUTONOMOUS.map((a, i) => (
-          <div className="board-row" key={i}>
-            <span className="board-name">{a.name}</span>
-            <span className="board-text">{a.text}</span>
-            <span className="board-time">{a.time}</span>
+          <div className="hcard" key={i}>
+            <div className="hcard-avatar" />
+            <div className="hcard-body">
+              <div className="hcard-name">{a.name}</div>
+              <div className="hcard-text">{a.text}</div>
+            </div>
+            <div className="hcard-time">{a.time}</div>
           </div>
         ))}
+
+        <div className="home-dots">
+          <i />
+          <i className="on" />
+          <i />
+        </div>
       </div>
     </div>
   );
