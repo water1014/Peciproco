@@ -30,27 +30,18 @@ function findApp(id: AppId) {
 }
 
 function AppIcon({ id }: { id: AppId }) {
-  const p = {
-    width: 24,
-    height: 24,
-    viewBox: '0 0 24 24',
-    fill: 'none',
-    stroke: 'currentColor',
-    strokeWidth: 1.4,
-    strokeLinecap: 'round' as const,
-    strokeLinejoin: 'round' as const,
-  };
+  const s = { viewBox: '0 0 24 24' };
 
   if (id === 'chat') {
     return (
-      <svg {...p}>
+      <svg {...s}>
         <path d="M4 6.5h16v10.5h-8L7.5 21v-4H4z" />
       </svg>
     );
   }
   if (id === 'album') {
     return (
-      <svg {...p}>
+      <svg {...s}>
         <rect x="4" y="5" width="16" height="14" rx="3" />
         <circle cx="9" cy="10" r="1.4" />
         <path d="M5 17l5-5 4 4 3-2 3 3" />
@@ -59,7 +50,7 @@ function AppIcon({ id }: { id: AppId }) {
   }
   if (id === 'music') {
     return (
-      <svg {...p}>
+      <svg {...s}>
         <path d="M9 18V7l9-2v11" />
         <circle cx="7" cy="18" r="2.2" />
         <circle cx="16" cy="16" r="2.2" />
@@ -68,7 +59,7 @@ function AppIcon({ id }: { id: AppId }) {
   }
   if (id === 'diary') {
     return (
-      <svg {...p}>
+      <svg {...s}>
         <rect x="5" y="4" width="14" height="16" rx="2" />
         <path d="M9 4v16" />
         <path d="M12 9h5M12 13h5" />
@@ -77,7 +68,7 @@ function AppIcon({ id }: { id: AppId }) {
   }
   if (id === 'mail') {
     return (
-      <svg {...p}>
+      <svg {...s}>
         <rect x="3.5" y="6" width="17" height="12" rx="2.5" />
         <path d="M4 8l8 5.5L20 8" />
       </svg>
@@ -85,7 +76,7 @@ function AppIcon({ id }: { id: AppId }) {
   }
   if (id === 'calendar') {
     return (
-      <svg {...p}>
+      <svg {...s}>
         <rect x="4" y="5.5" width="16" height="14" rx="3" />
         <path d="M8 3.5v4M16 3.5v4M4 10h16" />
       </svg>
@@ -93,14 +84,14 @@ function AppIcon({ id }: { id: AppId }) {
   }
   if (id === 'memory') {
     return (
-      <svg {...p}>
+      <svg {...s}>
         <path d="M6 4h9l4 4v12H6z" />
         <path d="M9 13h6M9 17h4" />
       </svg>
     );
   }
   return (
-    <svg {...p}>
+    <svg {...s}>
       <path d="M4 8h16M4 16h16" />
       <circle cx="9" cy="8" r="2" />
       <circle cx="15" cy="16" r="2" />
@@ -117,7 +108,9 @@ function Desktop({ onOpen }: { onOpen: (id: AppId) => void }) {
             {APPS.map((a) => (
               <button className="app" key={a.id} onClick={() => onOpen(a.id)}>
                 <span className="app-icon">
-                  <AppIcon id={a.id} />
+                  <span className="glyph">
+                    <AppIcon id={a.id} />
+                  </span>
                 </span>
                 <span className="app-label">{a.label}</span>
               </button>
@@ -134,12 +127,16 @@ function Desktop({ onOpen }: { onOpen: (id: AppId) => void }) {
       <div className="dock-wrapper">
         <div className="dock">
           {DOCK.map((id) => (
-            <button className="app" key={id} onClick={() => onOpen(id)}>
-              <span className="app-icon">
-                <AppIcon id={id} />
-              </span>
-              <span className="app-label">{findApp(id).label}</span>
-            </button>
+            <div className="dock-slot" key={id}>
+              <button className="app" onClick={() => onOpen(id)}>
+                <span className="app-icon">
+                  <span className="glyph">
+                    <AppIcon id={id} />
+                  </span>
+                </span>
+                <span className="app-label">{findApp(id).label}</span>
+              </button>
+            </div>
           ))}
         </div>
       </div>
