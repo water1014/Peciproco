@@ -79,37 +79,35 @@ function Home() {
         <div>
           <div className="h-script">Home</div>
           <div className="h-date">Tuesday, Dec 29</div>
+          <div className="h-meta">
+            {hh}:{mm} · 9° 多云
+          </div>
         </div>
         <div className="h-online">● online</div>
       </header>
 
-      <section className="h-quote-row">
-        <p className="h-quote">「窗外没有月亮也没关系，我的月亮在我怀里。」</p>
-        <div className="h-clock">
-          <div className="h-time">
-            {hh}:{mm}
-          </div>
-          <div className="h-weather">9° 多云</div>
-        </div>
-      </section>
-
       <section className="h-pair">
-        <div
-          className="h-avatar"
-          style={{ backgroundImage: 'url(img/1798395153516.png)' }}
-        />
-        <svg className="h-link" viewBox="0 0 130 42" fill="none">
-          <path
-            d="M6 30c18-24 36-24 44-8s22 16 40-16"
-            stroke="currentColor"
-            strokeWidth="1.2"
-            strokeLinecap="round"
+        <div className="h-pair-row">
+          <div
+            className="h-avatar"
+            style={{ backgroundImage: 'url(img/1798395153516.png)' }}
           />
-        </svg>
-        <div
-          className="h-avatar"
-          style={{ backgroundImage: 'url(img/1798395065813.png)' }}
-        />
+          <svg className="h-pulse" viewBox="0 0 200 40" fill="none">
+            <path
+              d="M0 20h42l6-6 6 6h8l8-14 10 28 8-14h6l8 6 6-6h94"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          <div
+            className="h-avatar"
+            style={{ backgroundImage: 'url(img/1798395065813.png)' }}
+          />
+        </div>
+        <div className="h-orn">✧ ⋆ ♪ ⊹ ⋯ ⊹ ♪ ⋆ ✧</div>
+        <div className="h-caption">A silver thread in the dark</div>
       </section>
 
       <section className="h-card">
