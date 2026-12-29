@@ -108,7 +108,7 @@ function Home({ onMenu }: { onMenu: () => void }) {
             <path
               d="M0 20h42l6-6 6 6h8l8-14 10 28 8-14h6l8 6 6-6h94"
               stroke="currentColor"
-              strokeWidth="1.6"
+              strokeWidth="1.8"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
@@ -119,7 +119,7 @@ function Home({ onMenu }: { onMenu: () => void }) {
           />
         </div>
         <div className="h-orn">✧ ⋆ ♪ ⊹ ⋯ ⊹ ♪ ⋆ ✧</div>
-        <div className="h-caption">A silver thread in the dark</div>
+        <div className="h-caption">一滴淚的重量取決於落在誰的心上</div>
       </section>
 
       <section className="h-card">
@@ -253,6 +253,39 @@ function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
 export default function App() {
   const [tab, setTab] = useState<Tab>('home');
   const [menu, setMenu] = useState(false);
+
+  useEffect(() => {
+    let sx = 0;
+    let sy = 0;
+    let tracking = false;
+
+    const onStart = (e: TouchEvent) => {
+      const t = e.touches[0];
+      if (!t) return;
+      sx = t.clientX;
+      sy = t.clientY;
+      tracking = true;
+    };
+
+    const onEnd = (e: TouchEvent) => {
+      if (!tracking) return;
+      tracking = false;
+      const t = e.changedTouches[0];
+      if (!t) return;
+      const dx = t.clientX - sx;
+      const dy = t.clientY - sy;
+      if (Math.abs(dx) < 40 || Math.abs(dy) > 60) return;
+      if (dx > 0 && sx <= 32) setMenu(true);
+      else if (dx < 0 && menu) setMenu(false);
+    };
+
+    window.addEventListener('touchstart', onStart, { passive: true });
+    window.addEventListener('touchend', onEnd, { passive: true });
+    return () => {
+      window.removeEventListener('touchstart', onStart);
+      window.removeEventListener('touchend', onEnd);
+    };
+  }, [menu]);
 
   return (
     <div className="app">
