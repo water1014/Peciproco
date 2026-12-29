@@ -1,4 +1,4 @@
-/* 加粗：让线条和字不要那么细 */
+/* 加粗 + 字体兜底：这里的规则在 styles.css / chat.css 之后生效 */
 
 :root {
   --line: rgba(0, 0, 0, 0.12);
@@ -21,7 +21,7 @@
   stroke-width: 1.75;
 }
 
-/* 顶栏与标题 */
+/* 首页顶栏 */
 .h-time {
   font-family: 'Great Vibes', 'Songti SC', cursive;
   font-size: 30px;
@@ -31,9 +31,49 @@
 }
 
 .h-date,
-.h-weather,
-.h-since {
+.h-weather {
   font-weight: 500;
+}
+
+/* 唱片卡全部换成汇文明朝 */
+.h-card-top,
+.h-track,
+.h-artist,
+.h-days,
+.h-since {
+  font-family: 'Huiwen Mincho', 'Songti SC', serif;
+}
+
+.h-card-top {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+}
+
+.h-track {
+  font-size: 20px;
+}
+
+.h-artist {
+  font-size: 13px;
+}
+
+.h-days {
+  font-size: 12px;
+}
+
+.h-since {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+}
+
+/* Our moments 用首页左上角那把花体 */
+.h-moments-title {
+  font-family: 'Great Vibes', 'Songti SC', cursive;
+  font-style: normal;
+  font-size: 28px;
+  line-height: 1.2;
+  letter-spacing: 0;
+  color: #2a2a2a;
 }
 
 .h-caption {
@@ -112,6 +152,11 @@
   margin: 0 auto;
 }
 
+/* 思考链标题：跟左上角 Home 同一把花体 */
 .ch-sheet-title {
-  font-weight: 600;
+  font-family: 'Great Vibes', 'Songti SC', cursive;
+  font-size: 30px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.2;
 }
