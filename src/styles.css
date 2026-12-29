@@ -149,8 +149,8 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  width: 100%;
+  gap: 6px;
+  width: auto;
 }
 
 .h-avatar {
@@ -164,9 +164,10 @@ body {
 }
 
 .h-pulse {
-  flex: 1;
-  height: 44px;
-  color: #7c8768;
+  flex: none;
+  width: 84px;
+  height: 28px;
+  color: #c0392b;
 }
 
 .h-orn {
@@ -176,9 +177,12 @@ body {
 }
 
 .h-caption {
-  font-family: 'Parisienne', 'Great Vibes', cursive;
-  font-size: 21px;
+  font-family: 'Iansui', 'Parisienne', 'Great Vibes', cursive;
+  font-size: 17px;
+  line-height: 1.5;
+  letter-spacing: 0.06em;
   color: #3a3a3a;
+  text-align: center;
 }
 
 /* ---------- 唱片卡 ---------- */
