@@ -12,6 +12,13 @@ const TABS: { id: Tab; label: string }[] = [
 
 const WAVE = [4, 8, 14, 6, 12, 18, 9, 15, 22, 12, 8, 17, 11, 20, 14, 7, 13, 19, 9, 5];
 
+const DRAWER_MENU = [
+  { label: '日记', img: 'img/1798395153516.png' },
+  { label: 'Together', img: 'img/1798394945563.png' },
+  { label: '记忆馆', img: 'img/1798394952476.png' },
+  { label: '便笺', img: 'img/1798394914930.png' },
+];
+
 function useClock() {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
@@ -68,7 +75,7 @@ function TabIcon({ id }: { id: Tab }) {
   );
 }
 
-function Home() {
+function Home({ onMenu }: { onMenu: () => void }) {
   const now = useClock();
   const hh = String(now.getHours()).padStart(2, '0');
   const mm = String(now.getMinutes()).padStart(2, '0');
@@ -76,7 +83,10 @@ function Home() {
   return (
     <div className="home">
       <header className="h-head">
-        <div>
+        <button className="h-burger" onClick={onMenu}>
+          ☰
+        </button>
+        <div className="h-head-main">
           <div className="h-script">Home</div>
           <div className="h-date">Tuesday, Dec 29</div>
           <div className="h-meta">
@@ -180,22 +190,76 @@ function Home() {
   );
 }
 
-function Soon({ label }: { label: string }) {
+function Soon({ label, onMenu }: { label: string; onMenu: () => void }) {
   return (
     <div className="soon">
+      <button className="burger" onClick={onMenu}>
+        ☰
+      </button>
       <div className="soon-name">{label}</div>
       <div className="soon-hint">还没做</div>
     </div>
   );
 }
 
+function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
+  if (!open) return null;
+  return (
+    <>
+      <div className="scrim" onClick={onClose} />
+      <aside className="drawer">
+        <div className="dr-avatars">
+          <span style={{ backgroundImage: 'url(img/1798395153516.png)' }} />
+          <span style={{ backgroundImage: 'url(img/1798395065813.png)' }} />
+        </div>
+        <div className="dr-name">小梨 &amp; 允慈</div>
+        <div className="dr-sub">PRIVATE / LETTERS</div>
+
+        <div className="dr-rule" />
+
+        <nav className="dr-menu">
+          {DRAWER_MENU.map((m) => (
+            <button className="dr-item" key={m.label}>
+              <span
+                className="dr-thumb"
+                style={{ backgroundImage: `url(${m.img})` }}
+              />
+              <span className="dr-label">{m.label}</span>
+              <span className="dr-chev">›</span>
+            </button>
+          ))}
+        </nav>
+
+        <div className="dr-rule" />
+
+        <div className="dr-session-title">会话</div>
+        <button className="dr-new">＋ 新建对话</button>
+
+        <div className="dr-session-row">
+          <span>test</span>
+          <button>删除</button>
+        </div>
+
+        <div className="dr-art">
+          <span style={{ backgroundImage: 'url(img/1798395065813.png)' }} />
+        </div>
+      </aside>
+    </>
+  );
+}
+
 export default function App() {
   const [tab, setTab] = useState<Tab>('home');
+  const [menu, setMenu] = useState(false);
 
   return (
     <div className="app">
       <div className="stage">
-        {tab === 'home' ? <Home /> : <Soon label={TABS.find((t) => t.id === tab)!.label} />}
+        {tab === 'home' ? (
+          <Home onMenu={() => setMenu(true)} />
+        ) : (
+          <Soon label={TABS.find((t) => t.id === tab)!.label} onMenu={() => setMenu(true)} />
+        )}
       </div>
 
       <div className="tabbar">
@@ -210,6 +274,8 @@ export default function App() {
           </button>
         ))}
       </div>
+
+      <Drawer open={menu} onClose={() => setMenu(false)} />
     </div>
   );
 }
