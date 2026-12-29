@@ -9,6 +9,7 @@ type Group = {
   bx: number;
   by: number;
   r0: number;
+  tape?: number;
   items: Card[];
 };
 
@@ -17,8 +18,9 @@ const GROUPS: Group[] = [
     name: '日常',
     no: '01',
     bx: 26,
-    by: 86,
+    by: 60,
     r0: -3,
+    tape: -4,
     items: [
       { en: 'TOGETHER', zh: '一起听 · 共读' },
       { en: 'DIARY', zh: '日记' },
@@ -29,7 +31,7 @@ const GROUPS: Group[] = [
     name: '收藏',
     no: '02',
     bx: 228,
-    by: 110,
+    by: 76,
     r0: 3,
     items: [
       { en: 'WORLDBOOK', zh: '世界书' },
@@ -40,7 +42,7 @@ const GROUPS: Group[] = [
     name: '外观',
     no: '03',
     bx: 26,
-    by: 410,
+    by: 340,
     r0: -4,
     items: [
       { en: 'COLLECTION', zh: '外观仓库' },
@@ -51,8 +53,9 @@ const GROUPS: Group[] = [
     name: '系统',
     no: '04',
     bx: 228,
-    by: 350,
+    by: 280,
     r0: 3,
+    tape: 3,
     items: [
       { en: 'PERMISSIONS', zh: '权限与工具' },
       { en: 'CONNECTIONS', zh: 'MCP 连接' },
@@ -61,15 +64,23 @@ const GROUPS: Group[] = [
   },
 ];
 
-/* 收起：每张错开 56px，露出上一条的标题 */
+/* 收起：每张错开 56px */
 const DX = [0, 6, -4];
 const DY = [0, 56, 112];
 const DR = [0, 3.2, -2.4];
 
-/* 摊开：每张只再拉开 100px，不加左右漂移 */
-const OX = [0, -6, 5];
-const OY = [0, 100, 200];
+/* 摊开：每张再拉开 32px，刚好完整露出 */
+const OX = [0, -5, 4];
+const OY = [0, 88, 176];
 const OR = [0, 1.2, -1.4];
+
+const SLIDES = [
+  'img/1798395153516.png',
+  'img/1798395065813.png',
+  'img/1798394945563.png',
+  'img/1798395072290.png',
+  'img/1798394952476.png',
+];
 
 function MenuIcon() {
   return (
@@ -82,6 +93,47 @@ function MenuIcon() {
     >
       <path d="M4 7h16M4 12h16M4 17h16" />
     </svg>
+  );
+}
+
+function Album() {
+  const [cur, setCur] = useState(0);
+  const n = SLIDES.length;
+
+  useEffect(() => {
+    const t = setInterval(() => setCur((c) => (c + 1) % n), 3200);
+    return () => clearInterval(t);
+  }, [n]);
+
+  return (
+    <div className="alb-box">
+      <div className="alb">
+        {SLIDES.map((src, i) => {
+          let d = i - cur;
+          d = ((d % n) + n) % n;
+          if (d > n / 2) d -= n;
+          const ad = Math.abs(d);
+          return (
+            <button
+              key={src}
+              className="alb-item"
+              onClick={() => setCur(i)}
+              style={{
+                backgroundImage: `url(${src})`,
+                transform: `translateX(${d * 72}px) scale(${(1 - ad * 0.16).toFixed(3)}) rotate(${d * 3}deg)`,
+                zIndex: 10 - ad,
+                opacity: ad === 2 ? 0.55 : 1,
+              }}
+            />
+          );
+        })}
+      </div>
+      <div className="alb-dots">
+        {SLIDES.map((_, i) => (
+          <i key={i} className={i === cur ? 'on' : ''} />
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -98,7 +150,7 @@ export default function Settings({ onMenu }: { onMenu: () => void }) {
       if (!el || !cv) return;
       const k = Math.min(1, el.clientWidth / 440);
       cv.style.transform = k < 1 ? `scale(${k.toFixed(4)})` : '';
-      el.style.height = `${Math.round(660 * k)}px`;
+      el.style.height = `${Math.round(560 * k)}px`;
     };
     fit();
     window.addEventListener('resize', fit);
@@ -114,6 +166,8 @@ export default function Settings({ onMenu }: { onMenu: () => void }) {
         <div className="set-title">Settings</div>
         <div className="set-sub">个人设置</div>
       </header>
+
+      <Album />
 
       <div
         className="stk-wrap"
@@ -137,6 +191,13 @@ export default function Settings({ onMenu }: { onMenu: () => void }) {
                 <b />
               </span>
 
+              {g.tape !== undefined && (
+                <i
+                  className="stk-tape"
+                  style={{ left: g.bx + 62, top: g.by - 10, transform: `rotate(${g.tape}deg)` }}
+                />
+              )}
+
               {g.items.map((it, i) => (
                 <button
                   key={it.en}
@@ -149,6 +210,7 @@ export default function Settings({ onMenu }: { onMenu: () => void }) {
                       '--tx': `${g.bx + OX[i]}px`,
                       '--ty': `${g.by + OY[i]}px`,
                       '--tr': `${g.r0 * 0.4 + OR[i]}deg`,
+                      '--d': `${i * 0.05}s`,
                     } as React.CSSProperties
                   }
                   onClick={(e) => {
