@@ -31,6 +31,13 @@ jobs:
       - name: Install dependencies
         run: pnpm install --no-frozen-lockfile
 
+      - name: Fetch fonts
+        run: |
+          mkdir -p public/fonts
+          curl -fsSL "https://raw.githubusercontent.com/google/fonts/main/ofl/greatvibes/GreatVibes-Regular.ttf" -o public/fonts/GreatVibes-Regular.ttf || true
+          curl -fsSL "https://raw.githubusercontent.com/google/fonts/main/ofl/parisienne/Parisienne-Regular.ttf" -o public/fonts/Parisienne-Regular.ttf || true
+          ls -l public/fonts
+
       - name: Build web (capacitor mode)
         run: npx vite build --mode capacitor
 
