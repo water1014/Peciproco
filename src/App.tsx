@@ -19,6 +19,9 @@ const DRAWER_MENU = [
   { label: '便笺', img: 'img/1798394914930.png' },
 ];
 
+const WALLPAPER = 'img/1798558405336.png';
+const STATUE = 'img/1798558397094_CocoAI_20261229_233422_1.png';
+
 function useClock() {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
@@ -243,7 +246,7 @@ function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
         </div>
 
         <div className="dr-art">
-          <span style={{ backgroundImage: 'url(img/1798395065813.png)' }} />
+          <span style={{ backgroundImage: `url(${STATUE})` }} />
         </div>
       </aside>
     </>
@@ -290,6 +293,14 @@ export default function App() {
 
   return (
     <div className="app">
+      {tab === 'home' && (
+        <div
+          className="h-wall"
+          style={{ backgroundImage: `url(${WALLPAPER})` }}
+          aria-hidden="true"
+        />
+      )}
+
       <div className="stage">
         {tab === 'home' ? (
           <Home onMenu={() => setMenu(true)} />
