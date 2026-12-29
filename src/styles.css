@@ -95,6 +95,7 @@ body {
 
 .h-head-main {
   flex: 1;
+  min-width: 0;
 }
 
 .h-script {
@@ -111,18 +112,27 @@ body {
   font-family: Georgia, 'Times New Roman', serif;
 }
 
-.h-meta {
-  margin-top: 2px;
+/* 右上角：时间 + 天气 */
+
+.h-clock {
+  flex: none;
+  text-align: right;
+  padding-top: 6px;
+}
+
+.h-time {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 22px;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.h-weather {
+  margin-top: 5px;
   font-size: 10px;
   color: var(--mute);
   letter-spacing: 0.04em;
-}
-
-.h-online {
-  font-size: 10px;
-  color: var(--mute);
-  letter-spacing: 0.08em;
-  padding-top: 10px;
 }
 
 /* ---------- 头像 + 心电线 ---------- */
@@ -132,11 +142,7 @@ body {
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  padding: 16px 14px 18px;
-  border-radius: 24px;
-  background: var(--card);
-  border: 1px solid var(--line);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.04);
+  padding: 2px 0 6px;
 }
 
 .h-pair-row {
