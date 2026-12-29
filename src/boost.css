@@ -23,7 +23,11 @@
 
 /* 顶栏与标题 */
 .h-time {
-  font-weight: 600;
+  font-family: 'Great Vibes', 'Songti SC', cursive;
+  font-size: 30px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  line-height: 1;
 }
 
 .h-date,
