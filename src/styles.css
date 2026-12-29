@@ -47,7 +47,31 @@ body {
   background: var(--bg);
 }
 
+/* 首页壁纸 */
+
+.h-wall {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: center / cover no-repeat;
+  pointer-events: none;
+}
+
+.h-wall::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(246, 245, 243, 0.45) 0%,
+    rgba(246, 245, 243, 0.18) 45%,
+    rgba(246, 245, 243, 0.65) 100%
+  );
+}
+
 .stage {
+  position: relative;
+  z-index: 1;
   flex: 1;
   min-height: 0;
   display: flex;
@@ -64,6 +88,7 @@ body {
   flex-direction: column;
   gap: 16px;
   padding: calc(14px + env(safe-area-inset-top)) 18px 14px;
+  background: transparent;
 }
 
 .h-head {
@@ -386,6 +411,8 @@ body {
 /* ---------- 底栏 ---------- */
 
 .tabbar {
+  position: relative;
+  z-index: 1;
   display: flex;
   margin: 0 16px calc(12px + env(safe-area-inset-bottom));
   padding: 8px 6px;
@@ -598,7 +625,7 @@ body {
 
 .dr-art {
   margin-top: auto;
-  height: 200px;
+  height: 210px;
 }
 
 .dr-art span {
@@ -606,6 +633,6 @@ body {
   width: 100%;
   height: 100%;
   background: center / contain no-repeat;
-  opacity: 0.28;
+  opacity: 0.45;
   filter: grayscale(1);
 }
