@@ -5,6 +5,82 @@ const HER = 'img/1798395065813.png';
 const ME = 'img/1798395153516.png';
 const ART = 'img/1798394945563.png';
 
+const S = {
+  viewBox: '0 0 24 24',
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: 1.9,
+  strokeLinecap: 'round' as const,
+  strokeLinejoin: 'round' as const,
+};
+
+function MenuIcon() {
+  return (
+    <svg {...S}>
+      <path d="M4 7h16M4 12h16M4 17h16" />
+    </svg>
+  );
+}
+
+function NoteIcon() {
+  return (
+    <svg {...S}>
+      <rect x="5" y="3.5" width="14" height="17" rx="3.5" />
+      <path d="M9 9h6M9 13h6M9 17h3.5" />
+    </svg>
+  );
+}
+
+function CheckSquareIcon() {
+  return (
+    <svg {...S}>
+      <rect x="4" y="4" width="16" height="16" rx="4.5" />
+      <path d="M8.6 12.2l2.4 2.4 4.5-5" />
+    </svg>
+  );
+}
+
+function DotsIcon() {
+  return (
+    <svg {...S}>
+      <path d="M5.5 12h.01M12 12h.01M18.5 12h.01" strokeWidth="2.6" />
+    </svg>
+  );
+}
+
+function CloudIcon() {
+  return (
+    <svg {...S}>
+      <path d="M7.5 18.5h9.2a3.3 3.3 0 0 0 .3-6.6 5 5 0 0 0-9.5-1.3A3.6 3.6 0 0 0 7.5 18.5z" />
+    </svg>
+  );
+}
+
+function PlusIcon() {
+  return (
+    <svg {...S}>
+      <path d="M12 5.5v13M5.5 12h13" />
+    </svg>
+  );
+}
+
+function MicIcon() {
+  return (
+    <svg {...S}>
+      <rect x="9" y="3.2" width="6" height="10.6" rx="3" />
+      <path d="M5.6 11.2a6.4 6.4 0 0 0 12.8 0M12 17.6V21" />
+    </svg>
+  );
+}
+
+function UpIcon() {
+  return (
+    <svg {...S} strokeWidth={2.2}>
+      <path d="M12 19V5.5M6 11.5L12 5.5l6 6" />
+    </svg>
+  );
+}
+
 type Card =
   | { kind: 'html'; title: string; sub: string }
   | { kind: 'doc'; title: string; sub: string }
@@ -14,7 +90,7 @@ type Item =
   | { type: 'day'; label: string }
   | { type: 'stamp'; label: string; thought?: string }
   | { type: 'msg'; from: 'her' | 'me'; text: string }
-  | { type: 'card'; from: 'her' | 'me'; card: Card; thought?: string };
+  | { type: 'card'; from: 'her' | 'me'; card: Card };
 
 const ITEMS: Item[] = [
   { type: 'day', label: '今天 · 00:12' },
@@ -102,13 +178,19 @@ export default function Chat({ onMenu }: { onMenu: () => void }) {
     <div className="chat">
       <header className="ch-head">
         <button className="ch-btn ch-circle" onClick={onMenu}>
-          ☰
+          <MenuIcon />
         </button>
         <div className="ch-title">允慈</div>
         <div className="ch-tools">
-          <button className="ch-btn">▤</button>
-          <button className="ch-btn">☑</button>
-          <button className="ch-btn">⋯</button>
+          <button className="ch-btn">
+            <NoteIcon />
+          </button>
+          <button className="ch-btn">
+            <CheckSquareIcon />
+          </button>
+          <button className="ch-btn">
+            <DotsIcon />
+          </button>
         </div>
       </header>
 
@@ -133,10 +215,12 @@ export default function Chat({ onMenu }: { onMenu: () => void }) {
                     onClick={() => setThought(it.thought || THOUGHT_FALLBACK)}
                     aria-label="thought"
                   >
-                    ☁
+                    <CloudIcon />
                   </button>
                 ) : (
-                  <span className="ch-cloud">☁</span>
+                  <span className="ch-cloud">
+                    <CloudIcon />
+                  </span>
                 )}
               </div>
             );
@@ -176,10 +260,16 @@ export default function Chat({ onMenu }: { onMenu: () => void }) {
       <div className="ch-input">
         <input className="ch-field" placeholder="Message..." />
         <div className="ch-bar">
-          <button className="ch-ic">＋</button>
+          <button className="ch-ic">
+            <PlusIcon />
+          </button>
           <span className="ch-chip">未连接</span>
-          <button className="ch-ic">◌</button>
-          <button className="ch-send">↑</button>
+          <button className="ch-ic">
+            <MicIcon />
+          </button>
+          <button className="ch-send">
+            <UpIcon />
+          </button>
         </div>
       </div>
 
