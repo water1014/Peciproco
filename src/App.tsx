@@ -310,7 +310,7 @@ export default function App() {
 
   return (
     <div className="app">
-      {tab === 'home' && (
+      {tab !== 'chat' && (
         <div
           className="h-wall"
           style={{ backgroundImage: `url(${WALLPAPER})` }}
@@ -337,8 +337,7 @@ export default function App() {
             className={t.id === tab ? 'tb on' : 'tb'}
             onClick={() => setTab(t.id)}
           >
-            <TabIcon id={t.id} />
-            <span>{t.label}</span>
+            <TxIcon />
           </button>
         ))}
       </div>
