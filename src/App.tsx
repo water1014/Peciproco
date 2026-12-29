@@ -274,8 +274,9 @@ export default function App() {
       if (!t) return;
       const dx = t.clientX - sx;
       const dy = t.clientY - sy;
-      if (Math.abs(dx) < 40 || Math.abs(dy) > 60) return;
-      if (dx > 0 && sx <= 32) setMenu(true);
+      if (Math.abs(dx) < 56) return;
+      if (Math.abs(dy) > Math.abs(dx) * 0.8) return;
+      if (dx > 0 && !menu) setMenu(true);
       else if (dx < 0 && menu) setMenu(false);
     };
 
