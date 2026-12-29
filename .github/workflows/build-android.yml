@@ -36,7 +36,7 @@ jobs:
           mkdir -p public/fonts
           curl -fsSL "https://raw.githubusercontent.com/google/fonts/main/ofl/greatvibes/GreatVibes-Regular.ttf" -o public/fonts/GreatVibes-Regular.ttf || true
           curl -fsSL "https://raw.githubusercontent.com/google/fonts/main/ofl/parisienne/Parisienne-Regular.ttf" -o public/fonts/Parisienne-Regular.ttf || true
-          curl -fsSL "https://raw.githubusercontent.com/google/fonts/main/ofl/iansui/Iansui-Regular.ttf" -o public/fonts/Iansui-Regular.ttf || true
+          curl -fsSL "https://raw.githubusercontent.com/bosswnx/huiwenmincho-improved/40b9dbb9bfa51bc4979b62d0dcd3bc064c5ea049/%E5%8C%AF%E6%96%87%E6%98%8E%E6%9C%9D%E9%AB%94.ttf" -o public/fonts/HuiwenMincho.ttf || true
           ls -l public/fonts
 
       - name: Build web (capacitor mode)
