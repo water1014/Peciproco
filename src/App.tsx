@@ -1,59 +1,32 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 
-type AppId =
-  | 'chat'
-  | 'album'
-  | 'music'
-  | 'diary'
-  | 'mail'
-  | 'calendar'
-  | 'memory'
-  | 'settings';
+type Tab = 'chat' | 'diary' | 'aerie' | 'dream' | 'settings';
 
-type AppItem = { id: AppId; label: string };
+type Line = { id: number; from: 'me' | 'her'; text: string };
 
-const APPS: AppItem[] = [
+const TABS: { id: Tab; label: string }[] = [
   { id: 'chat', label: '聊天' },
-  { id: 'album', label: '相册' },
-  { id: 'music', label: '音乐' },
   { id: 'diary', label: '日记' },
-  { id: 'mail', label: '信箱' },
-  { id: 'calendar', label: '日历' },
-  { id: 'memory', label: '记忆' },
+  { id: 'aerie', label: '巢' },
+  { id: 'dream', label: '梦' },
   { id: 'settings', label: '设置' },
 ];
 
-const DOCK: AppId[] = ['chat', 'music', 'album', 'settings'];
+const MENU = ['瞬间', '一起', '他的角落', '纪念物', '日历', '衣橱', '通知', '用量'];
 
-function findApp(id: AppId) {
-  return APPS.find((a) => a.id === id)!;
-}
-
-function AppIcon({ id }: { id: AppId }) {
-  const s = { viewBox: '0 0 24 24' };
-
+function TabIcon({ id }: { id: Tab }) {
+  const s = {
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.3,
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
+  };
   if (id === 'chat') {
     return (
       <svg {...s}>
         <path d="M4 6.5h16v10.5h-8L7.5 21v-4H4z" />
-      </svg>
-    );
-  }
-  if (id === 'album') {
-    return (
-      <svg {...s}>
-        <rect x="4" y="5" width="16" height="14" rx="3" />
-        <circle cx="9" cy="10" r="1.4" />
-        <path d="M5 17l5-5 4 4 3-2 3 3" />
-      </svg>
-    );
-  }
-  if (id === 'music') {
-    return (
-      <svg {...s}>
-        <path d="M9 18V7l9-2v11" />
-        <circle cx="7" cy="18" r="2.2" />
-        <circle cx="16" cy="16" r="2.2" />
       </svg>
     );
   }
@@ -62,49 +35,77 @@ function AppIcon({ id }: { id: AppId }) {
       <svg {...s}>
         <rect x="5" y="4" width="14" height="16" rx="2" />
         <path d="M9 4v16" />
-        <path d="M12 9h5M12 13h5" />
       </svg>
     );
   }
-  if (id === 'mail') {
+  if (id === 'aerie') {
     return (
       <svg {...s}>
-        <rect x="3.5" y="6" width="17" height="12" rx="2.5" />
-        <path d="M4 8l8 5.5L20 8" />
+        <path d="M3.5 11 12 3.8 20.5 11" />
+        <path d="M6.6 9.8V20h10.8V9.8" />
       </svg>
     );
   }
-  if (id === 'calendar') {
+  if (id === 'dream') {
     return (
       <svg {...s}>
-        <rect x="4" y="5.5" width="16" height="14" rx="3" />
-        <path d="M8 3.5v4M16 3.5v4M4 10h16" />
-      </svg>
-    );
-  }
-  if (id === 'memory') {
-    return (
-      <svg {...s}>
-        <path d="M6 4h9l4 4v12H6z" />
-        <path d="M9 13h6M9 17h4" />
+        <path d="M16.5 14.2A6.8 6.8 0 0 1 9.8 7.5c0-1 .2-2 .7-2.8A7 7 0 1 0 17.3 14c-.3.1-.6.2-.8.2z" />
       </svg>
     );
   }
   return (
     <svg {...s}>
-      <path d="M4 8h16M4 16h16" />
-      <circle cx="9" cy="8" r="2" />
-      <circle cx="15" cy="16" r="2" />
+      <circle cx="12" cy="12" r="3" />
+      <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" />
     </svg>
   );
 }
 
-type Line = { id: number; from: 'me' | 'her'; text: string };
+function ToolIcon({ kind }: { kind: 'clip' | 'smile' | 'cloud' | 'mic' }) {
+  const s = {
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.4,
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
+  };
+  if (kind === 'clip') {
+    return (
+      <svg {...s}>
+        <path d="M20 11.5 12.5 19a4.5 4.5 0 0 1-6.4-6.4L13.7 5a3 3 0 0 1 4.2 4.2L10.6 16.4a1.5 1.5 0 0 1-2.1-2.1L15 7.8" />
+      </svg>
+    );
+  }
+  if (kind === 'smile') {
+    return (
+      <svg {...s}>
+        <circle cx="12" cy="12" r="8" />
+        <path d="M9 14.5c.9 1 1.9 1.5 3 1.5s2.1-.5 3-1.5" />
+        <circle cx="9.6" cy="10" r="0.9" />
+        <circle cx="14.4" cy="10" r="0.9" />
+      </svg>
+    );
+  }
+  if (kind === 'cloud') {
+    return (
+      <svg {...s}>
+        <path d="M7.5 18a4 4 0 0 1-.3-8 5.5 5.5 0 0 1 10.5 1.4A3.5 3.5 0 0 1 17 18z" />
+      </svg>
+    );
+  }
+  return (
+    <svg {...s}>
+      <rect x="9" y="3" width="6" height="11" rx="3" />
+      <path d="M5.5 11a6.5 6.5 0 0 0 13 0" />
+      <path d="M12 17.5V21" />
+    </svg>
+  );
+}
 
 function Chat() {
   const [lines, setLines] = useState<Line[]>([{ id: 1, from: 'her', text: '在。' }]);
   const [draft, setDraft] = useState('');
-  const boxRef = useRef<HTMLDivElement | null>(null);
 
   const send = () => {
     const text = draft.trim();
@@ -118,112 +119,115 @@ function Chat() {
 
   return (
     <div className="chat">
-      <div className="chat-body" ref={boxRef}>
+      <div className="chat-body">
         {lines.map((l) => (
-          <div key={l.id} className={l.from === 'me' ? 'bubble me' : 'bubble her'}>
-            {l.text}
+          <div key={l.id} className={l.from === 'me' ? 'row me' : 'row her'}>
+            {l.from === 'her' ? <div className="av" /> : null}
+            <div className="bubble">{l.text}</div>
+            {l.from === 'me' ? <div className="av av-me" /> : null}
           </div>
         ))}
+        <div className="meta">允慈 · 入 0 出 0</div>
       </div>
 
       <div className="composer">
         <input
-          className="composer-input"
+          className="compose-input"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          placeholder="说点什么"
+          placeholder="别已读不回"
           onKeyDown={(e) => {
             if (e.key === 'Enter') send();
           }}
         />
-        <button className="composer-send" onClick={send}>
-          ↑
-        </button>
+        <div className="compose-row">
+          <button className="compose-ico" onClick={send}>
+            <ToolIcon kind="clip" />
+          </button>
+          <button className="compose-ico">
+            <ToolIcon kind="smile" />
+          </button>
+          <button className="compose-ico">
+            <ToolIcon kind="cloud" />
+          </button>
+          <span className="compose-spacer" />
+          <span className="chip">未连接 ⌄</span>
+          <button className="compose-ico">
+            <ToolIcon kind="mic" />
+          </button>
+        </div>
       </div>
     </div>
   );
 }
 
-function Desktop({ onOpen }: { onOpen: (id: AppId) => void }) {
+function Soon({ label }: { label: string }) {
   return (
-    <div className="home-screen">
-      <div className="desktop-viewport">
-        <div className="desktop-track">
-          <div className="desktop-page">
-            {APPS.map((a) => (
-              <button className="app" key={a.id} onClick={() => onOpen(a.id)}>
-                <span className="app-icon">
-                  <span className="glyph">
-                    <AppIcon id={a.id} />
-                  </span>
-                </span>
-                <span className="app-label">{a.label}</span>
-              </button>
-            ))}
-          </div>
+    <div className="soon">
+      <div className="soon-name">{label}</div>
+      <div className="soon-hint">还没做</div>
+    </div>
+  );
+}
+
+function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
+  if (!open) return null;
+  return (
+    <>
+      <div className="scrim" onClick={onClose} />
+      <aside className="drawer">
+        <div className="drawer-avatar" />
+        <div className="drawer-name">允慈 &amp; 淼淼</div>
+        <div className="drawer-path">
+          ~/peciproco · <span className="dot-on" /> online
         </div>
-      </div>
 
-      <div className="pagination-bar">
-        <span className="dot active" />
-        <span className="dot" />
-      </div>
-
-      <div className="dock-wrapper">
-        <div className="dock">
-          {DOCK.map((id) => (
-            <div className="dock-slot" key={id}>
-              <button className="app" onClick={() => onOpen(id)}>
-                <span className="app-icon">
-                  <span className="glyph">
-                    <AppIcon id={id} />
-                  </span>
-                </span>
-                <span className="app-label">{findApp(id).label}</span>
-              </button>
-            </div>
+        <nav className="drawer-menu">
+          {MENU.map((m) => (
+            <button className="menu-item" key={m}>
+              <span className="menu-ico">◇</span>
+              <span className="menu-label">{m}</span>
+              <span className="menu-chev">›</span>
+            </button>
           ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function AppScreen({ id, onBack }: { id: AppId; onBack: () => void }) {
-  const app = findApp(id);
-  return (
-    <div className="app-screen">
-      <div className="app-head">
-        <button className="app-back" onClick={onBack}>
-          ←
-        </button>
-        <span className="app-title">{app.label}</span>
-      </div>
-
-      {id === 'chat' ? (
-        <Chat />
-      ) : (
-        <div className="app-body">
-          <span className="app-todo">还没做</span>
-        </div>
-      )}
-    </div>
+        </nav>
+      </aside>
+    </>
   );
 }
 
 export default function App() {
-  const [open, setOpen] = useState<AppId | null>(null);
+  const [tab, setTab] = useState<Tab>('chat');
+  const [drawer, setDrawer] = useState(false);
+  const title = TABS.find((t) => t.id === tab)!.label;
 
   return (
-    <div className="phone">
-      <div
-        className="wallpaper"
-        style={{ backgroundImage: 'url(img/1798395065813.png)' }}
-      />
+    <div className="app">
+      <header className="top">
+        <button className="top-btn" onClick={() => setDrawer(true)}>
+          ☰
+        </button>
+        <span className="top-title">{tab === 'chat' ? '允慈' : title}</span>
+        <button className="top-btn">⌕</button>
+        <button className="top-btn">⋯</button>
+      </header>
 
-      <Desktop onOpen={setOpen} />
+      {tab === 'chat' ? <Chat /> : <Soon label={title} />}
 
-      {open ? <AppScreen id={open} onBack={() => setOpen(null)} /> : null}
+      <div className="tabbar">
+        {TABS.map((t) => (
+          <button
+            key={t.id}
+            className={t.id === tab ? 'tb on' : 'tb'}
+            onClick={() => setTab(t.id)}
+          >
+            <TabIcon id={t.id} />
+            <span>{t.label}</span>
+          </button>
+        ))}
+      </div>
+
+      <Drawer open={drawer} onClose={() => setDrawer(false)} />
     </div>
   );
 }
