@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 type AppId =
   | 'chat'
@@ -99,6 +99,51 @@ function AppIcon({ id }: { id: AppId }) {
   );
 }
 
+type Line = { id: number; from: 'me' | 'her'; text: string };
+
+function Chat() {
+  const [lines, setLines] = useState<Line[]>([{ id: 1, from: 'her', text: '在。' }]);
+  const [draft, setDraft] = useState('');
+  const boxRef = useRef<HTMLDivElement | null>(null);
+
+  const send = () => {
+    const text = draft.trim();
+    if (!text) return;
+    setDraft('');
+    setLines((p) => [...p, { id: Date.now(), from: 'me', text }]);
+    window.setTimeout(() => {
+      setLines((p) => [...p, { id: Date.now() + 1, from: 'her', text: '（还没接上模型）' }]);
+    }, 400);
+  };
+
+  return (
+    <div className="chat">
+      <div className="chat-body" ref={boxRef}>
+        {lines.map((l) => (
+          <div key={l.id} className={l.from === 'me' ? 'bubble me' : 'bubble her'}>
+            {l.text}
+          </div>
+        ))}
+      </div>
+
+      <div className="composer">
+        <input
+          className="composer-input"
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          placeholder="说点什么"
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') send();
+          }}
+        />
+        <button className="composer-send" onClick={send}>
+          ↑
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function Desktop({ onOpen }: { onOpen: (id: AppId) => void }) {
   return (
     <div className="home-screen">
@@ -154,9 +199,14 @@ function AppScreen({ id, onBack }: { id: AppId; onBack: () => void }) {
         </button>
         <span className="app-title">{app.label}</span>
       </div>
-      <div className="app-body">
-        <span className="app-todo">还没做</span>
-      </div>
+
+      {id === 'chat' ? (
+        <Chat />
+      ) : (
+        <div className="app-body">
+          <span className="app-todo">还没做</span>
+        </div>
+      )}
     </div>
   );
 }
