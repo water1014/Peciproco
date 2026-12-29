@@ -1,18 +1,25 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
-type Tab = 'chat' | 'diary' | 'aerie' | 'dream' | 'settings';
-
-type Line = { id: number; from: 'me' | 'her'; text: string };
+type Tab = 'chat' | 'diary' | 'home' | 'memory' | 'settings';
 
 const TABS: { id: Tab; label: string }[] = [
-  { id: 'chat', label: '聊天' },
-  { id: 'diary', label: '日记' },
-  { id: 'aerie', label: '巢' },
-  { id: 'dream', label: '梦' },
-  { id: 'settings', label: '设置' },
+  { id: 'chat', label: 'Chat' },
+  { id: 'diary', label: 'Diary' },
+  { id: 'home', label: 'Home' },
+  { id: 'memory', label: 'Memory' },
+  { id: 'settings', label: 'Settings' },
 ];
 
-const MENU = ['瞬间', '一起', '他的角落', '纪念物', '日历', '衣橱', '通知', '用量'];
+const WAVE = [4, 8, 14, 6, 12, 18, 9, 15, 22, 12, 8, 17, 11, 20, 14, 7, 13, 19, 9, 5];
+
+function useClock() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const t = setInterval(() => setNow(new Date()), 20000);
+    return () => clearInterval(t);
+  }, []);
+  return now;
+}
 
 function TabIcon({ id }: { id: Tab }) {
   const s = {
@@ -38,18 +45,18 @@ function TabIcon({ id }: { id: Tab }) {
       </svg>
     );
   }
-  if (id === 'aerie') {
+  if (id === 'home') {
     return (
       <svg {...s}>
-        <path d="M3.5 11 12 3.8 20.5 11" />
-        <path d="M6.6 9.8V20h10.8V9.8" />
+        <path d="M12 20s-7-4.6-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.4-7 10-7 10z" />
       </svg>
     );
   }
-  if (id === 'dream') {
+  if (id === 'memory') {
     return (
       <svg {...s}>
-        <path d="M16.5 14.2A6.8 6.8 0 0 1 9.8 7.5c0-1 .2-2 .7-2.8A7 7 0 1 0 17.3 14c-.3.1-.6.2-.8.2z" />
+        <circle cx="12" cy="12" r="8" />
+        <path d="M12 8v4l3 2" />
       </svg>
     );
   }
@@ -61,102 +68,116 @@ function TabIcon({ id }: { id: Tab }) {
   );
 }
 
-function ToolIcon({ kind }: { kind: 'clip' | 'smile' | 'cloud' | 'mic' }) {
-  const s = {
-    viewBox: '0 0 24 24',
-    fill: 'none',
-    stroke: 'currentColor',
-    strokeWidth: 1.4,
-    strokeLinecap: 'round' as const,
-    strokeLinejoin: 'round' as const,
-  };
-  if (kind === 'clip') {
-    return (
-      <svg {...s}>
-        <path d="M20 11.5 12.5 19a4.5 4.5 0 0 1-6.4-6.4L13.7 5a3 3 0 0 1 4.2 4.2L10.6 16.4a1.5 1.5 0 0 1-2.1-2.1L15 7.8" />
-      </svg>
-    );
-  }
-  if (kind === 'smile') {
-    return (
-      <svg {...s}>
-        <circle cx="12" cy="12" r="8" />
-        <path d="M9 14.5c.9 1 1.9 1.5 3 1.5s2.1-.5 3-1.5" />
-        <circle cx="9.6" cy="10" r="0.9" />
-        <circle cx="14.4" cy="10" r="0.9" />
-      </svg>
-    );
-  }
-  if (kind === 'cloud') {
-    return (
-      <svg {...s}>
-        <path d="M7.5 18a4 4 0 0 1-.3-8 5.5 5.5 0 0 1 10.5 1.4A3.5 3.5 0 0 1 17 18z" />
-      </svg>
-    );
-  }
-  return (
-    <svg {...s}>
-      <rect x="9" y="3" width="6" height="11" rx="3" />
-      <path d="M5.5 11a6.5 6.5 0 0 0 13 0" />
-      <path d="M12 17.5V21" />
-    </svg>
-  );
-}
-
-function Chat() {
-  const [lines, setLines] = useState<Line[]>([{ id: 1, from: 'her', text: '在。' }]);
-  const [draft, setDraft] = useState('');
-
-  const send = () => {
-    const text = draft.trim();
-    if (!text) return;
-    setDraft('');
-    setLines((p) => [...p, { id: Date.now(), from: 'me', text }]);
-    window.setTimeout(() => {
-      setLines((p) => [...p, { id: Date.now() + 1, from: 'her', text: '（还没接上模型）' }]);
-    }, 400);
-  };
+function Home() {
+  const now = useClock();
+  const hh = String(now.getHours()).padStart(2, '0');
+  const mm = String(now.getMinutes()).padStart(2, '0');
 
   return (
-    <div className="chat">
-      <div className="chat-body">
-        {lines.map((l) => (
-          <div key={l.id} className={l.from === 'me' ? 'row me' : 'row her'}>
-            {l.from === 'her' ? <div className="av" /> : null}
-            <div className="bubble">{l.text}</div>
-            {l.from === 'me' ? <div className="av av-me" /> : null}
-          </div>
-        ))}
-        <div className="meta">允慈 · 入 0 出 0</div>
-      </div>
-
-      <div className="composer">
-        <input
-          className="compose-input"
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          placeholder="别已读不回"
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') send();
-          }}
-        />
-        <div className="compose-row">
-          <button className="compose-ico" onClick={send}>
-            <ToolIcon kind="clip" />
-          </button>
-          <button className="compose-ico">
-            <ToolIcon kind="smile" />
-          </button>
-          <button className="compose-ico">
-            <ToolIcon kind="cloud" />
-          </button>
-          <span className="compose-spacer" />
-          <span className="chip">未连接 ⌄</span>
-          <button className="compose-ico">
-            <ToolIcon kind="mic" />
-          </button>
+    <div className="home">
+      <header className="h-head">
+        <div>
+          <div className="h-script">Home</div>
+          <div className="h-date">Tuesday, Dec 29</div>
         </div>
-      </div>
+        <div className="h-online">● online</div>
+      </header>
+
+      <section className="h-quote-row">
+        <p className="h-quote">「窗外没有月亮也没关系，我的月亮在我怀里。」</p>
+        <div className="h-clock">
+          <div className="h-time">
+            {hh}:{mm}
+          </div>
+          <div className="h-weather">9° 多云</div>
+        </div>
+      </section>
+
+      <section className="h-pair">
+        <div
+          className="h-avatar"
+          style={{ backgroundImage: 'url(img/1798395153516.png)' }}
+        />
+        <svg className="h-link" viewBox="0 0 130 42" fill="none">
+          <path
+            d="M6 30c18-24 36-24 44-8s22 16 40-16"
+            stroke="currentColor"
+            strokeWidth="1.2"
+            strokeLinecap="round"
+          />
+        </svg>
+        <div
+          className="h-avatar"
+          style={{ backgroundImage: 'url(img/1798395065813.png)' }}
+        />
+      </section>
+
+      <section className="h-card">
+        <div className="h-card-top">
+          <span>◎ PRIVATE TAPE / 001</span>
+          <span>一起听 ↗</span>
+        </div>
+
+        <div className="h-card-body">
+          <div className="h-stack">
+            <div className="h-pol p1">
+              <span
+                className="h-pol-img"
+                style={{ backgroundImage: 'url(img/1798394945563.png)' }}
+              />
+            </div>
+            <div className="h-pol p2">
+              <span
+                className="h-pol-img"
+                style={{ backgroundImage: 'url(img/1798395072290.png)' }}
+              />
+            </div>
+          </div>
+
+          <div className="h-player">
+            <div className="h-track">Still raining.</div>
+            <div className="h-artist">特别的人</div>
+            <div className="h-days">在一起的第 7 天</div>
+            <div className="h-wave">
+              {WAVE.map((h, i) => (
+                <i key={i} style={{ height: h }} />
+              ))}
+            </div>
+            <div className="h-since">SINCE 2026.12.24</div>
+          </div>
+        </div>
+
+        <div className="h-progress">
+          <span>00:00</span>
+          <div className="h-bar">
+            <i />
+          </div>
+          <span>00:00</span>
+        </div>
+
+        <div className="h-controls">
+          <button className="hc">♡</button>
+          <button className="hc">⏮</button>
+          <button className="hc play">▶</button>
+          <button className="hc">⏭</button>
+          <button className="hc">≡</button>
+        </div>
+      </section>
+
+      <section className="h-moments">
+        <div className="h-moments-title">— Our moments</div>
+        <div className="h-photos">
+          <div className="h-photo">
+            <span style={{ backgroundImage: 'url(img/1798395065813.png)' }} />
+          </div>
+          <div className="h-photo">
+            <span style={{ backgroundImage: 'url(img/1798395153516.png)' }} />
+          </div>
+          <div className="h-photo">
+            <span style={{ backgroundImage: 'url(img/1798394952476.png)' }} />
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
@@ -170,49 +191,14 @@ function Soon({ label }: { label: string }) {
   );
 }
 
-function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
-  if (!open) return null;
-  return (
-    <>
-      <div className="scrim" onClick={onClose} />
-      <aside className="drawer">
-        <div className="drawer-avatar" />
-        <div className="drawer-name">允慈 &amp; 淼淼</div>
-        <div className="drawer-path">
-          ~/peciproco · <span className="dot-on" /> online
-        </div>
-
-        <nav className="drawer-menu">
-          {MENU.map((m) => (
-            <button className="menu-item" key={m}>
-              <span className="menu-ico">◇</span>
-              <span className="menu-label">{m}</span>
-              <span className="menu-chev">›</span>
-            </button>
-          ))}
-        </nav>
-      </aside>
-    </>
-  );
-}
-
 export default function App() {
-  const [tab, setTab] = useState<Tab>('chat');
-  const [drawer, setDrawer] = useState(false);
-  const title = TABS.find((t) => t.id === tab)!.label;
+  const [tab, setTab] = useState<Tab>('home');
 
   return (
     <div className="app">
-      <header className="top">
-        <button className="top-btn" onClick={() => setDrawer(true)}>
-          ☰
-        </button>
-        <span className="top-title">{tab === 'chat' ? '允慈' : title}</span>
-        <button className="top-btn">⌕</button>
-        <button className="top-btn">⋯</button>
-      </header>
-
-      {tab === 'chat' ? <Chat /> : <Soon label={title} />}
+      <div className="stage">
+        {tab === 'home' ? <Home /> : <Soon label={TABS.find((t) => t.id === tab)!.label} />}
+      </div>
 
       <div className="tabbar">
         {TABS.map((t) => (
@@ -226,8 +212,6 @@ export default function App() {
           </button>
         ))}
       </div>
-
-      <Drawer open={drawer} onClose={() => setDrawer(false)} />
     </div>
   );
 }
