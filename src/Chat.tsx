@@ -1,3 +1,5 @@
+import './chat.css';
+
 const HER = 'img/1798395065813.png';
 const ME = 'img/1798395153516.png';
 const ART = 'img/1798394945563.png';
