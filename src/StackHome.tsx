@@ -73,6 +73,8 @@ const GROUPS: Group[] = [
 ];
 
 const BARS = [6, 12, 8, 16, 10, 18, 7, 13, 9, 15];
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 function MenuIcon() {
   return (
@@ -86,6 +88,15 @@ function MenuIcon() {
       <path d="M4 7h16M4 12h16M4 17h16" />
     </svg>
   );
+}
+
+function useClock() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const t = setInterval(() => setNow(new Date()), 20000);
+    return () => clearInterval(t);
+  }, []);
+  return now;
 }
 
 function Body({ it }: { it: Item }) {
@@ -151,6 +162,10 @@ export default function StackHome({ onMenu }: { onMenu: () => void }) {
   const [sel, setSel] = useState<string | null>(null);
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLDivElement>(null);
+  const now = useClock();
+  const hh = String(now.getHours()).padStart(2, '0');
+  const mm = String(now.getMinutes()).padStart(2, '0');
+  const dateLine = `${DAYS[now.getDay()]}, ${MONTHS[now.getMonth()]} ${now.getDate()}`;
 
   useEffect(() => {
     const fit = () => {
@@ -167,10 +182,22 @@ export default function StackHome({ onMenu }: { onMenu: () => void }) {
   }, []);
 
   return (
-    <div className="stk">
-      <button className="stk-menu" onClick={onMenu}>
-        <MenuIcon />
-      </button>
+    <div className="home stk-home">
+      <header className="h-head">
+        <button className="h-burger" onClick={onMenu}>
+          <MenuIcon />
+        </button>
+        <div className="h-head-main">
+          <div className="h-script">Home</div>
+          <div className="h-date">{dateLine}</div>
+        </div>
+        <div className="h-clock">
+          <div className="h-time">
+            {hh}:{mm}
+          </div>
+          <div className="h-weather">9° 多云</div>
+        </div>
+      </header>
 
       <div
         className="stk-wrap"
