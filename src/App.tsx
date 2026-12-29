@@ -337,7 +337,8 @@ export default function App() {
             className={t.id === tab ? 'tb on' : 'tb'}
             onClick={() => setTab(t.id)}
           >
-            <TxIcon />
+            <TabIcon id={t.id} />
+            <span>{t.label}</span>
           </button>
         ))}
       </div>
