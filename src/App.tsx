@@ -89,11 +89,13 @@ function Home({ onMenu }: { onMenu: () => void }) {
         <div className="h-head-main">
           <div className="h-script">Home</div>
           <div className="h-date">Tuesday, Dec 29</div>
-          <div className="h-meta">
-            {hh}:{mm} · 9° 多云
-          </div>
         </div>
-        <div className="h-online">● online</div>
+        <div className="h-clock">
+          <div className="h-time">
+            {hh}:{mm}
+          </div>
+          <div className="h-weather">9° 多云</div>
+        </div>
       </header>
 
       <section className="h-pair">
