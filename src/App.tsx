@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import Chat from './Chat';
 
 type Tab = 'chat' | 'diary' | 'home' | 'memory' | 'settings';
 
@@ -304,6 +305,8 @@ export default function App() {
       <div className="stage">
         {tab === 'home' ? (
           <Home onMenu={() => setMenu(true)} />
+        ) : tab === 'chat' ? (
+          <Chat onMenu={() => setMenu(true)} />
         ) : (
           <Soon label={TABS.find((t) => t.id === tab)!.label} onMenu={() => setMenu(true)} />
         )}
