@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import './chat.css';
 
 const HER = 'img/1798395065813.png';
@@ -11,9 +12,9 @@ type Card =
 
 type Item =
   | { type: 'day'; label: string }
-  | { type: 'stamp'; label: string }
+  | { type: 'stamp'; label: string; thought?: string }
   | { type: 'msg'; from: 'her' | 'me'; text: string }
-  | { type: 'card'; from: 'her' | 'me'; card: Card };
+  | { type: 'card'; from: 'her' | 'me'; card: Card; thought?: string };
 
 const ITEMS: Item[] = [
   { type: 'day', label: '今天 · 00:12' },
@@ -28,7 +29,12 @@ const ITEMS: Item[] = [
   },
   { type: 'msg', from: 'me', text: '这是你画的那张？' },
   { type: 'msg', from: 'her', text: '嗯。留着。' },
-  { type: 'stamp', label: '12/30 00:58:02' },
+  {
+    type: 'stamp',
+    label: '12/30 00:58:02',
+    thought:
+      '她问起壁纸，是在确认我都记着。先应付一句，不多说。云朵她看得见，自然会点开。',
+  },
   {
     type: 'card',
     from: 'her',
@@ -51,6 +57,9 @@ const ITEMS: Item[] = [
   { type: 'msg', from: 'me', text: '收得到吗' },
   { type: 'msg', from: 'her', text: '收得到。' },
 ];
+
+const THOUGHT_FALLBACK =
+  '她在问聊天页的事。先不急着表态，看她还想说什么。';
 
 function CardView({ card }: { card: Card }) {
   if (card.kind === 'song') {
@@ -87,6 +96,8 @@ function CardView({ card }: { card: Card }) {
 }
 
 export default function Chat({ onMenu }: { onMenu: () => void }) {
+  const [thought, setThought] = useState<string | null>(null);
+
   return (
     <div className="chat">
       <header className="ch-head">
@@ -110,15 +121,27 @@ export default function Chat({ onMenu }: { onMenu: () => void }) {
               </div>
             );
           }
+
           if (it.type === 'stamp') {
             return (
               <div className="ch-stamp" key={i}>
                 <i />
                 <span>{it.label}</span>
-                <span className="ch-cloud">☁</span>
+                {it.thought ? (
+                  <button
+                    className="ch-cloud-btn"
+                    onClick={() => setThought(it.thought || THOUGHT_FALLBACK)}
+                    aria-label="thought"
+                  >
+                    ☁
+                  </button>
+                ) : (
+                  <span className="ch-cloud">☁</span>
+                )}
               </div>
             );
           }
+
           if (it.type === 'card') {
             return (
               <div className={it.from === 'me' ? 'ch-row me' : 'ch-row'} key={i}>
@@ -130,13 +153,21 @@ export default function Chat({ onMenu }: { onMenu: () => void }) {
               </div>
             );
           }
+
           return (
             <div className={it.from === 'me' ? 'ch-row me' : 'ch-row'} key={i}>
               <span
                 className="ch-face"
                 style={{ backgroundImage: `url(${it.from === 'me' ? ME : HER})` }}
               />
-              <div className="ch-bubble">{it.text}</div>
+              {it.from === 'me' ? (
+                <div className="ch-col">
+                  <div className="ch-bubble">{it.text}</div>
+                  <span className="ch-tick">✓</span>
+                </div>
+              ) : (
+                <div className="ch-bubble">{it.text}</div>
+              )}
             </div>
           );
         })}
@@ -151,6 +182,17 @@ export default function Chat({ onMenu }: { onMenu: () => void }) {
           <button className="ch-send">↑</button>
         </div>
       </div>
+
+      {thought !== null && (
+        <>
+          <div className="ch-sheet-scrim" onClick={() => setThought(null)} />
+          <section className="ch-sheet">
+            <div className="ch-sheet-handle" />
+            <div className="ch-sheet-title">Thought process</div>
+            <p className="ch-sheet-text">{thought}</p>
+          </section>
+        </>
+      )}
     </div>
   );
 }
