@@ -1,4 +1,4 @@
-/* 加粗 + 字体兜底：这里的规则在 styles.css / chat.css 之后生效 */
+/* 加粗 + 字体兜底 + 动效：这里的规则在 styles.css / chat.css 之后生效 */
 
 :root {
   --line: rgba(0, 0, 0, 0.12);
@@ -9,10 +9,33 @@
   display: none;
 }
 
+/* 页面入场 */
+.home,
+.chat,
+.soon {
+  animation: pageIn 0.3s ease both;
+}
+
+@keyframes pageIn {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 /* 底栏图标 */
 .tb {
   font-size: 10px;
   font-weight: 500;
+  transition: transform 0.16s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.tb:active {
+  transform: scale(0.92);
 }
 
 .tb svg {
@@ -91,12 +114,24 @@
   align-items: center;
   justify-content: center;
   color: #3a3a3a;
+  transition: transform 0.16s ease;
+}
+
+.h-burger:active,
+.burger:active {
+  transform: scale(0.9);
 }
 
 .h-burger svg,
 .burger svg {
   width: 17px;
   height: 17px;
+}
+
+/* 首页卡片轻微的呼吸感 */
+.h-photo,
+.h-pol {
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* 聊天页 */
@@ -155,6 +190,34 @@
   height: 16px;
   display: block;
   margin: 0 auto;
+}
+
+/* 气泡入场 + 按钮按压 */
+.ch-row {
+  animation: bubbleIn 0.26s ease both;
+}
+
+@keyframes bubbleIn {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.ch-btn:active,
+.ch-ic:active,
+.ch-send:active {
+  transform: scale(0.9);
+}
+
+.ch-btn,
+.ch-ic,
+.ch-send {
+  transition: transform 0.16s ease;
 }
 
 /* 思考链标题：跟左上角 Home 同一把花体 */
