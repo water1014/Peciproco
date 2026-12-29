@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import Chat from './Chat';
+import './boost.css';
 
 type Tab = 'chat' | 'diary' | 'home' | 'memory' | 'settings';
 
@@ -23,6 +24,20 @@ const DRAWER_MENU = [
 const WALLPAPER = 'img/1798558405336.png';
 const STATUE = 'img/1798558397094_CocoAI_20261229_233422_1.png';
 
+function MenuIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2.1}
+      strokeLinecap="round"
+    >
+      <path d="M4 7h16M4 12h16M4 17h16" />
+    </svg>
+  );
+}
+
 function useClock() {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
@@ -37,7 +52,7 @@ function TabIcon({ id }: { id: Tab }) {
     viewBox: '0 0 24 24',
     fill: 'none',
     stroke: 'currentColor',
-    strokeWidth: 1.3,
+    strokeWidth: 1.75,
     strokeLinecap: 'round' as const,
     strokeLinejoin: 'round' as const,
   };
@@ -51,7 +66,7 @@ function TabIcon({ id }: { id: Tab }) {
   if (id === 'diary') {
     return (
       <svg {...s}>
-        <rect x="5" y="4" width="14" height="16" rx="2" />
+        <rect x="5" y="4" width="14" height="16" rx="2.5" />
         <path d="M9 4v16" />
       </svg>
     );
@@ -88,7 +103,7 @@ function Home({ onMenu }: { onMenu: () => void }) {
     <div className="home">
       <header className="h-head">
         <button className="h-burger" onClick={onMenu}>
-          ☰
+          <MenuIcon />
         </button>
         <div className="h-head-main">
           <div className="h-script">Home</div>
@@ -200,7 +215,7 @@ function Soon({ label, onMenu }: { label: string; onMenu: () => void }) {
   return (
     <div className="soon">
       <button className="burger" onClick={onMenu}>
-        ☰
+        <MenuIcon />
       </button>
       <div className="soon-name">{label}</div>
       <div className="soon-hint">还没做</div>
