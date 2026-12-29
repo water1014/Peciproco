@@ -4,6 +4,11 @@
   --line: rgba(0, 0, 0, 0.12);
 }
 
+/* 壁纸保持原样，上面不盖白雾 */
+.h-wall::after {
+  display: none;
+}
+
 /* 底栏图标 */
 .tb {
   font-size: 10px;
