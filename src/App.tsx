@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import Chat from './Chat';
+import Settings from './Settings';
 import './boost.css';
 
 type Tab = 'chat' | 'diary' | 'home' | 'memory' | 'settings';
@@ -322,6 +323,8 @@ export default function App() {
           <Home onMenu={() => setMenu(true)} />
         ) : tab === 'chat' ? (
           <Chat onMenu={() => setMenu(true)} />
+        ) : tab === 'settings' ? (
+          <Settings onMenu={() => setMenu(true)} />
         ) : (
           <Soon label={TABS.find((t) => t.id === tab)!.label} onMenu={() => setMenu(true)} />
         )}
