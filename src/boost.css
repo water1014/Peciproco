@@ -1,0 +1,113 @@
+/* 加粗：让线条和字不要那么细 */
+
+:root {
+  --line: rgba(0, 0, 0, 0.12);
+}
+
+/* 底栏图标 */
+.tb {
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.tb svg {
+  width: 21px;
+  height: 21px;
+}
+
+.tb svg path,
+.tb svg rect,
+.tb svg circle {
+  stroke-width: 1.75;
+}
+
+/* 顶栏与标题 */
+.h-time {
+  font-weight: 600;
+}
+
+.h-date,
+.h-weather,
+.h-since {
+  font-weight: 500;
+}
+
+.h-caption {
+  font-weight: 500;
+}
+
+.h-burger,
+.burger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #3a3a3a;
+}
+
+.h-burger svg,
+.burger svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* 聊天页 */
+.ch-title {
+  font-weight: 600;
+  letter-spacing: 0.16em;
+}
+
+.ch-btn svg {
+  width: 17px;
+  height: 17px;
+  display: block;
+}
+
+.ch-circle svg {
+  width: 16px;
+  height: 16px;
+}
+
+.ch-tools .ch-btn {
+  color: #3a3a3a;
+}
+
+.ch-cloud-btn svg {
+  width: 15px;
+  height: 15px;
+  display: block;
+}
+
+.ch-bubble {
+  font-weight: 500;
+}
+
+.ch-card-name {
+  font-weight: 600;
+}
+
+.ch-card-meta {
+  font-weight: 500;
+}
+
+.ch-stamp {
+  font-weight: 500;
+}
+
+.ch-chip {
+  background: #1c1c1c;
+  color: #ffffff;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.ch-ic svg,
+.ch-send svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+  margin: 0 auto;
+}
+
+.ch-sheet-title {
+  font-weight: 600;
+}
