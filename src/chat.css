@@ -5,6 +5,7 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
+  background: #ffffff;
 }
 
 .ch-head {
@@ -86,7 +87,7 @@
   content: '';
   flex: 1;
   height: 1px;
-  background: var(--line);
+  background: rgba(0, 0, 0, 0.09);
 }
 
 .ch-stamp {
@@ -139,8 +140,8 @@
   font-size: 13.5px;
   line-height: 1.55;
   word-break: break-word;
-  background: #fdfcfb;
-  border: 1px solid var(--line);
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.1);
   color: var(--ink);
 }
 
@@ -159,8 +160,8 @@
   min-width: 186px;
   padding: 10px 12px;
   border-radius: 16px;
-  background: #fdfcfb;
-  border: 1px solid var(--line);
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.1);
 }
 
 .ch-card-ico {
@@ -263,7 +264,7 @@
   margin: 0 12px 10px;
   padding: 10px 12px 8px;
   border-radius: 22px;
-  border: 1px solid var(--line);
+  border: 1px solid rgba(0, 0, 0, 0.1);
   background: #ffffff;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
 }
