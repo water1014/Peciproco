@@ -36,7 +36,7 @@ const RIGHT = [
     name: '系统',
     items: [
       { en: 'PERMISSIONS', zh: '权限与工具' },
-      { en: 'CONNECTIONS', zh: '连接' },
+      { en: 'CONNECTIONS', zh: 'MCP 连接' },
       { en: 'MODELS', zh: '模型供应商' },
     ],
   },
@@ -68,8 +68,11 @@ function Column({ groups }: { groups: typeof LEFT }) {
           </div>
           {g.items.map((it) => (
             <button className="set-card" key={it.en}>
+              <span className="set-paper" />
+              <span className="set-tape" />
               <span className="set-en">{it.en}</span>
               <span className="set-zh">{it.zh}</span>
+              <span className="set-hatch" />
             </button>
           ))}
         </section>
@@ -81,6 +84,25 @@ function Column({ groups }: { groups: typeof LEFT }) {
 export default function Settings({ onMenu }: { onMenu: () => void }) {
   return (
     <div className="set">
+      <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
+        <filter id="set-torn" x="-5%" y="-10%" width="110%" height="120%">
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.014 0.36"
+            numOctaves="3"
+            seed="7"
+            result="n"
+          />
+          <feDisplacementMap
+            in="SourceGraphic"
+            in2="n"
+            scale="6"
+            xChannelSelector="R"
+            yChannelSelector="G"
+          />
+        </filter>
+      </svg>
+
       <header className="set-head" style={{ backgroundImage: `url(${WALL})` }}>
         <button className="set-menu" onClick={onMenu}>
           <MenuIcon />
