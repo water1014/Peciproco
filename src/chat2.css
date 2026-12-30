@@ -1,54 +1,53 @@
-/* ---------- 思考行 / 顶栏图标 ---------- */
+/* ---------- 思考行（左对齐，照参考图） ---------- */
 
 .ch-think-wrap {
-  align-self: center;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 9px;
-  max-width: 92%;
+  align-items: flex-start;
+  gap: 7px;
+  min-width: 0;
+}
+
+.ch-think-who {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  color: #8a8a8a;
 }
 
 .ch-think {
   display: flex;
   align-items: center;
-  gap: 7px;
-  padding: 5px 11px;
+  gap: 9px;
+  padding: 0;
   border: 0;
-  border-radius: 999px;
   background: none;
   font-family: inherit;
   cursor: pointer;
 }
 
 .ch-think:active {
-  background: rgba(0, 0, 0, 0.035);
+  opacity: 0.55;
 }
 
 .ch-star {
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1;
-  color: #8e8e8e;
+  color: #8a8a8a;
 }
 
-.ch-think-t {
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: 12px;
-  letter-spacing: 0.16em;
-  color: #6a6a6a;
-}
-
+.ch-think-t,
 .ch-think-s {
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: 12px;
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 15px;
   letter-spacing: 0.06em;
-  color: #a2a2a2;
+  color: #1c1c1c;
 }
 
 .ch-think svg {
-  width: 12px;
-  height: 12px;
-  color: #b0b0b0;
+  width: 13px;
+  height: 13px;
+  color: #8a8a8a;
   transition: transform 0.22s ease;
 }
 
@@ -56,23 +55,22 @@
   transform: rotate(180deg);
 }
 
-.ch-thought {
-  padding: 13px 16px;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.05);
-  font-family: 'Huiwen Mincho', 'Songti SC', serif;
-  font-size: 13px;
-  line-height: 1.95;
-  letter-spacing: 0.02em;
-  color: #4a4a4a;
-  animation: msgIn 0.28s ease both;
+/* ---------- 底部卡片：停在底栏上面 ---------- */
+
+.ch-sheet {
+  left: 10px;
+  right: 10px;
+  bottom: 16px;
+  padding: 10px 20px 20px;
+  border-radius: 24px;
+  box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.14);
 }
 
-/* 顶栏圆钮：收细一点 */
+.ch-sheet-text {
+  font-size: 14px;
+}
+
+/* ---------- 顶栏圆钮：收细一点 ---------- */
 
 .ch-round {
   background: rgba(255, 255, 255, 0.88);
