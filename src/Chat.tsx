@@ -128,12 +128,12 @@ type Item =
   | { type: 'msg'; from: 'her' | 'me'; text: string; time?: string; meta?: string }
   | { type: 'img'; from: 'her' | 'me'; src: string; time?: string }
   | { type: 'voice'; from: 'her' | 'me'; dur: number; src?: string; time?: string }
-  | { type: 'think'; sec: number; thought: string }
+  | { type: 'think'; sec: number; thought: string; time?: string }
   | { type: 'note'; text: string }
   | { type: 'call'; dur: number }
   | { type: 'card'; from: 'her' | 'me'; card: Card; time?: string };
 
-type Sheet = 'profile' | 'more' | 'setting' | 'clip' | 'emoji' | 'note' | null;
+type Sheet = 'think' | 'profile' | 'more' | 'setting' | 'clip' | 'emoji' | 'note' | null;
 
 const ITEMS: Item[] = [
   {
@@ -149,6 +149,7 @@ const ITEMS: Item[] = [
   {
     type: 'think',
     sec: 17,
+    time: '21:20',
     thought:
       '她又拿电量呛我。先别顺着台阶下，把话说完：我担心的不是手机，是她。说得重一点，但最后要落到“过来”。',
   },
@@ -238,7 +239,7 @@ export default function Chat({ onMenu }: { onMenu: () => void }) {
   const [items, setItems] = useState<Item[]>(ITEMS);
   const [text, setText] = useState('');
   const [sheet, setSheet] = useState<Sheet>(null);
-  const [openThink, setOpenThink] = useState<number | null>(null);
+  const [thought, setThought] = useState('');
   const [toast, setToast] = useState('');
   const [lightbox, setLightbox] = useState<string | null>(null);
 
@@ -478,20 +479,25 @@ export default function Chat({ onMenu }: { onMenu: () => void }) {
           }
 
           if (it.type === 'think') {
-            const isOpen = openThink === i;
             return (
-              <div className="ch-think-wrap" key={i}>
-                <button
-                  className="ch-think"
-                  onClick={() => setOpenThink(isOpen ? null : i)}
-                  aria-label="思考"
-                >
-                  <span className="ch-star">✦</span>
-                  <span className="ch-think-t">Think</span>
-                  <span className="ch-think-s">{it.sec}s</span>
-                  <ChevronIcon up={isOpen} />
-                </button>
-                {isOpen && <div className="ch-thought">{it.thought}</div>}
+              <div className="ch-row" key={i}>
+                <span className="ch-ava sm" style={{ backgroundImage: `url(${HER})` }} />
+                <div className="ch-think-wrap">
+                  <div className="ch-think-who">允慈 · {it.time || ''}</div>
+                  <button
+                    className="ch-think"
+                    onClick={() => {
+                      setThought(it.thought);
+                      setSheet('think');
+                    }}
+                    aria-label="思考"
+                  >
+                    <span className="ch-star">✦</span>
+                    <span className="ch-think-t">Think</span>
+                    <span className="ch-think-s">{it.sec}s</span>
+                    <ChevronIcon />
+                  </button>
+                </div>
               </div>
             );
           }
@@ -628,6 +634,13 @@ export default function Chat({ onMenu }: { onMenu: () => void }) {
           <div className="ch-sheet-scrim" onClick={() => setSheet(null)} />
           <div className="ch-sheet">
             <div className="ch-sheet-handle" />
+
+            {sheet === 'think' && (
+              <>
+                <div className="ch-sheet-title">允慈</div>
+                <div className="ch-sheet-text">{thought}</div>
+              </>
+            )}
 
             {sheet === 'profile' && (
               <>
