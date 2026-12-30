@@ -17,8 +17,8 @@ const GROUPS: Group[] = [
   {
     name: '日常',
     no: '01',
-    bx: 26,
-    by: 46,
+    bx: 18,
+    by: 44,
     r0: -2.5,
     tape: -4,
     items: [
@@ -30,7 +30,7 @@ const GROUPS: Group[] = [
   {
     name: '收藏',
     no: '02',
-    bx: 240,
+    bx: 234,
     by: 84,
     r0: 2.5,
     items: [
@@ -41,8 +41,8 @@ const GROUPS: Group[] = [
   {
     name: '外观',
     no: '03',
-    bx: 26,
-    by: 330,
+    bx: 18,
+    by: 366,
     r0: -3,
     items: [
       { en: 'COLLECTION', zh: '外观仓库' },
@@ -52,8 +52,8 @@ const GROUPS: Group[] = [
   {
     name: '系统',
     no: '04',
-    bx: 240,
-    by: 300,
+    bx: 234,
+    by: 306,
     r0: 2.5,
     tape: 3,
     items: [
@@ -64,14 +64,14 @@ const GROUPS: Group[] = [
   },
 ];
 
-/* 收起：每张错开 74px（卡片高 80，压住 6px） */
+/* 收起：每张错开 92px（卡片高 100，压住 8px） */
 const DX = [0, 5, -4];
-const DY = [0, 74, 148];
+const DY = [0, 92, 184];
 const DR = [0, 3, -2.4];
 
-/* 摊开：每张再拉开 14px，刚好完全不叠 */
+/* 摊开：每张再拉开 16px，刚好不叠 */
 const OX = [0, -4, 3];
-const OY = [0, 88, 176];
+const OY = [0, 108, 216];
 const OR = [0, 1, -1.2];
 
 const SLIDES = [
@@ -150,7 +150,7 @@ export default function Settings({ onMenu }: { onMenu: () => void }) {
       if (!el || !cv) return;
       const k = Math.min(1, el.clientWidth / 440);
       cv.style.transform = k < 1 ? `scale(${k.toFixed(4)})` : '';
-      el.style.height = `${Math.round(560 * k)}px`;
+      el.style.height = `${Math.round(640 * k)}px`;
     };
     fit();
     window.addEventListener('resize', fit);
@@ -185,7 +185,7 @@ export default function Settings({ onMenu }: { onMenu: () => void }) {
                 'stk-g' + (open === gi ? ' on' : '') + (open >= 0 && open !== gi ? ' dim' : '')
               }
             >
-              <span className="stk-label" style={{ left: g.bx, top: g.by - 20 }}>
+              <span className="stk-label" style={{ left: g.bx, top: g.by - 22 }}>
                 {g.name}
                 <i>{g.no}</i>
                 <b />
@@ -194,7 +194,7 @@ export default function Settings({ onMenu }: { onMenu: () => void }) {
               {g.tape !== undefined && (
                 <i
                   className="stk-tape"
-                  style={{ left: g.bx + 55, top: g.by - 8, transform: `rotate(${g.tape}deg)` }}
+                  style={{ left: g.bx + 64, top: g.by - 9, transform: `rotate(${g.tape}deg)` }}
                 />
               )}
 
