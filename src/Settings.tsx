@@ -18,8 +18,8 @@ const GROUPS: Group[] = [
     name: '日常',
     no: '01',
     bx: 26,
-    by: 60,
-    r0: -3,
+    by: 46,
+    r0: -2.5,
     tape: -4,
     items: [
       { en: 'TOGETHER', zh: '一起听 · 共读' },
@@ -30,9 +30,9 @@ const GROUPS: Group[] = [
   {
     name: '收藏',
     no: '02',
-    bx: 228,
-    by: 76,
-    r0: 3,
+    bx: 240,
+    by: 84,
+    r0: 2.5,
     items: [
       { en: 'WORLDBOOK', zh: '世界书' },
       { en: 'NOTES', zh: '便笺' },
@@ -42,8 +42,8 @@ const GROUPS: Group[] = [
     name: '外观',
     no: '03',
     bx: 26,
-    by: 340,
-    r0: -4,
+    by: 330,
+    r0: -3,
     items: [
       { en: 'COLLECTION', zh: '外观仓库' },
       { en: 'WARDROBE', zh: '衣橱' },
@@ -52,9 +52,9 @@ const GROUPS: Group[] = [
   {
     name: '系统',
     no: '04',
-    bx: 228,
-    by: 280,
-    r0: 3,
+    bx: 240,
+    by: 300,
+    r0: 2.5,
     tape: 3,
     items: [
       { en: 'PERMISSIONS', zh: '权限与工具' },
@@ -64,15 +64,15 @@ const GROUPS: Group[] = [
   },
 ];
 
-/* 收起：每张错开 56px */
-const DX = [0, 6, -4];
-const DY = [0, 56, 112];
-const DR = [0, 3.2, -2.4];
+/* 收起：每张错开 74px（卡片高 80，压住 6px） */
+const DX = [0, 5, -4];
+const DY = [0, 74, 148];
+const DR = [0, 3, -2.4];
 
-/* 摊开：每张再拉开 32px，刚好完整露出 */
-const OX = [0, -5, 4];
+/* 摊开：每张再拉开 14px，刚好完全不叠 */
+const OX = [0, -4, 3];
 const OY = [0, 88, 176];
-const OR = [0, 1.2, -1.4];
+const OR = [0, 1, -1.2];
 
 const SLIDES = [
   'img/1798395153516.png',
@@ -194,7 +194,7 @@ export default function Settings({ onMenu }: { onMenu: () => void }) {
               {g.tape !== undefined && (
                 <i
                   className="stk-tape"
-                  style={{ left: g.bx + 62, top: g.by - 10, transform: `rotate(${g.tape}deg)` }}
+                  style={{ left: g.bx + 55, top: g.by - 8, transform: `rotate(${g.tape}deg)` }}
                 />
               )}
 
