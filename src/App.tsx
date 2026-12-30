@@ -15,10 +15,10 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'settings', label: 'Settings' },
 ];
 
-const DRAWER_MENU = [
+const DRAWER_MENU: { label: string; img: string; tab?: Tab }[] = [
   { label: '日记', img: 'img/1798395153516.png' },
   { label: 'Together', img: 'img/1798394945563.png' },
-  { label: '记忆馆', img: 'img/1798394952476.png' },
+  { label: '记忆馆', img: 'img/1798394952476.png', tab: 'memory' },
   { label: '便笺', img: 'img/1798394914930.png' },
 ];
 
@@ -75,7 +75,7 @@ function TabIcon({ id }: { id: Tab }) {
   if (id === 'home') {
     return (
       <svg {...s}>
-        <path d="M12 20s-7-4.6-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.4-7 10-7 10z" />
+        <path d="M12 20s-7-4.6-7-10a4 4 0 0 1 7-2.6A4 3.8 0 0 1 19 10c0 5.4-7 10-7 10z" />
       </svg>
     );
   }
@@ -174,7 +174,15 @@ function Soon({ label, onMenu }: { label: string; onMenu: () => void }) {
   );
 }
 
-function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
+function Drawer({
+  open,
+  onClose,
+  onGo,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onGo: (t: Tab) => void;
+}) {
   if (!open) return null;
   return (
     <>
@@ -191,7 +199,11 @@ function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
 
         <nav className="dr-menu">
           {DRAWER_MENU.map((m) => (
-            <button className="dr-item" key={m.label}>
+            <button
+              className="dr-item"
+              key={m.label}
+              onClick={() => m.tab && onGo(m.tab)}
+            >
               <span
                 className="dr-thumb"
                 style={{ backgroundImage: `url(${m.img})` }}
@@ -295,7 +307,14 @@ export default function App() {
         ))}
       </div>
 
-      <Drawer open={menu} onClose={() => setMenu(false)} />
+      <Drawer
+        open={menu}
+        onClose={() => setMenu(false)}
+        onGo={(t) => {
+          setTab(t);
+          setMenu(false);
+        }}
+      />
     </div>
   );
 }
