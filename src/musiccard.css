@@ -1,0 +1,408 @@
+/* ---------- 首页音乐岛卡片 ---------- */
+
+.mc {
+  position: relative;
+  border-radius: 24px;
+  padding: 12px 14px 6px;
+  color: #ececec;
+  background-color: #0b0b0c;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.065) 1px, transparent 1px);
+  background-size: 6px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.28);
+  overflow: hidden;
+}
+
+.mc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mc-label {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.mc-head-btns {
+  display: flex;
+  gap: 6px;
+}
+
+.mc-ic {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.15s ease, color 0.2s ease;
+}
+
+.mc-ic:active {
+  transform: scale(0.9);
+}
+
+.mc-ic.on {
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.mc-rule {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.12);
+  margin: 10px 0 12px;
+}
+
+/* ---------- 中间两列 ---------- */
+
+.mc-body {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.mc-left {
+  width: 46%;
+  flex: none;
+}
+
+.mc-shots {
+  position: relative;
+  height: 132px;
+}
+
+.mc-shot {
+  position: absolute;
+  margin: 0;
+  width: 92px;
+  padding: 6px 6px 14px;
+  background: #f3f3f1;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.5);
+}
+
+.mc-shot-img {
+  display: block;
+  width: 100%;
+  height: 80px;
+  background: #cfcfcf center / cover no-repeat;
+}
+
+.mc-shot figcaption {
+  padding-top: 3px;
+  font-size: 8px;
+  line-height: 1;
+  color: #222;
+  letter-spacing: 0.1em;
+}
+
+.mc-shot.s1 {
+  left: 0;
+  top: 6px;
+  transform: rotate(-8deg);
+}
+
+.mc-shot.s2 {
+  left: 60px;
+  top: 0;
+  transform: rotate(5deg);
+}
+
+.mc-away {
+  position: absolute;
+  right: 2px;
+  bottom: 24px;
+  font-style: normal;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 7px;
+  letter-spacing: 0.18em;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.mc-cap {
+  margin-top: 4px;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 7px;
+  letter-spacing: 0.2em;
+  color: rgba(255, 255, 255, 0.42);
+  text-align: center;
+}
+
+/* ---------- 右边信息 ---------- */
+
+.mc-right {
+  flex: 1;
+  min-width: 0;
+}
+
+.mc-kicker {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 7px;
+  letter-spacing: 0.2em;
+  color: rgba(255, 255, 255, 0.42);
+}
+
+.mc-script {
+  margin-top: 3px;
+  font-family: 'Great Vibes', 'Songti SC', cursive;
+  font-size: 30px;
+  line-height: 1.05;
+  color: #f4f4f4;
+}
+
+.mc-div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 5px 0 8px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.mc-div i {
+  flex: 1;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.mc-cn {
+  font-family: 'Huiwen Mincho', 'Songti SC', serif;
+  font-size: 19px;
+  line-height: 1.3;
+  color: #efefef;
+}
+
+.mc-artist {
+  margin-top: 4px;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.mc-wave {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 30px;
+  margin: 9px 0 4px;
+}
+
+.mc-wave i {
+  width: 2px;
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.55);
+  transform-origin: center;
+}
+
+.mc-wave.on i {
+  animation: mcwave 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes mcwave {
+  from {
+    transform: scaleY(0.4);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+.mc-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+/* ---------- 未寄出的信 ---------- */
+
+.mc-letter {
+  margin-top: 12px;
+  padding: 10px 12px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.mc-letter-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 7px;
+  letter-spacing: 0.2em;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.mc-letter-top button {
+  border: 0;
+  background: none;
+  color: rgba(255, 255, 255, 0.55);
+  padding: 2px;
+  cursor: pointer;
+}
+
+.mc-letter p {
+  margin-top: 8px;
+  font-family: 'Huiwen Mincho', 'Songti SC', serif;
+  font-size: 12px;
+  line-height: 1.95;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+/* ---------- 进度条 ---------- */
+
+.mc-prog {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 9px;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.mc-bar {
+  position: relative;
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.mc-bar i {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: #e9e9e9;
+}
+
+/* ---------- 控制键 ---------- */
+
+.mc-ctrl {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 2px 4px;
+}
+
+.mc-btn {
+  border: 0;
+  background: none;
+  padding: 4px;
+  color: rgba(255, 255, 255, 0.72);
+  cursor: pointer;
+  display: flex;
+  transition: transform 0.15s ease, color 0.2s ease;
+}
+
+.mc-btn:active {
+  transform: scale(0.88);
+}
+
+.mc-btn.on {
+  color: #ffffff;
+}
+
+.mc-play {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f0f0f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.mc-play:active {
+  transform: scale(0.92);
+}
+
+/* ---------- 歌单 ---------- */
+
+.mc-list {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.mc-list-head {
+  display: flex;
+  justify-content: space-between;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 7px;
+  letter-spacing: 0.2em;
+  color: rgba(255, 255, 255, 0.42);
+  margin-bottom: 4px;
+}
+
+.mc-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  border: 0;
+  background: none;
+  padding: 7px 2px;
+  text-align: left;
+  color: rgba(255, 255, 255, 0.7);
+  font-family: 'Huiwen Mincho', 'Songti SC', serif;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.mc-row.on {
+  color: #ffffff;
+}
+
+.mc-row-no {
+  width: 16px;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 9px;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.mc-row-name {
+  flex: 1;
+}
+
+.mc-row-ar {
+  font-size: 9px;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+/* ---------- 收起后的小胶囊 ---------- */
+
+.mc-mini {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 16px;
+  border-radius: 999px;
+  background: #0b0b0c;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.22);
+  color: #ececec;
+}
+
+.mc-mini-title {
+  flex: 1;
+  font-family: 'Great Vibes', 'Songti SC', cursive;
+  font-size: 20px;
+  line-height: 1;
+  color: #f2f2f2;
+}
