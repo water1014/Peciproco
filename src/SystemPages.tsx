@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import './system.css';
+import './slots.css';
 
 export type SystemKind = 'obs' | 'mcp' | 'models';
 
@@ -176,7 +177,9 @@ function ObsPage({ onClose }: { onClose: () => void }) {
           .then((r) => r.json())
           .then((j: any) =>
             setGeo({
-              place: [j.city, j.principalSubdivision].filter(Boolean).join(' · ') || `${lat.toFixed(3)}, ${lon.toFixed(3)}`,
+              place:
+                [j.city, j.principalSubdivision].filter(Boolean).join(' · ') ||
+                `${lat.toFixed(3)}, ${lon.toFixed(3)}`,
             })
           )
           .catch(() => setGeo({ place: `${lat.toFixed(3)}, ${lon.toFixed(3)}` }));
@@ -193,7 +196,10 @@ function ObsPage({ onClose }: { onClose: () => void }) {
   const hh = String(now.getHours()).padStart(2, '0');
   const mm = String(now.getMinutes()).padStart(2, '0');
   const night = now.getHours() < 6 || now.getHours() >= 19;
-  const days = Math.max(1, Math.floor((now.getTime() - new Date('2026-12-24T00:00:00').getTime()) / 86400000) + 1);
+  const days = Math.max(
+    1,
+    Math.floor((now.getTime() - new Date('2026-12-24T00:00:00').getTime()) / 86400000) + 1
+  );
 
   const status = (k: keyof Obs) => {
     if (!cfg[k]) return '已关闭';
@@ -336,7 +342,10 @@ function ObsPage({ onClose }: { onClose: () => void }) {
               onChange={(e) => setAlarmDraft(e.target.value)}
             />
             <Sw on={cfg.alarmOn} onClick={() => patch({ alarmOn: !cfg.alarmOn })} />
-            <button className="sy-btn ghost" onClick={() => patch({ alarmAt: alarmDraft.trim() || cfg.alarmAt })}>
+            <button
+              className="sy-btn ghost"
+              onClick={() => patch({ alarmAt: alarmDraft.trim() || cfg.alarmAt })}
+            >
               保存
             </button>
           </div>
@@ -367,7 +376,11 @@ function ObsPage({ onClose }: { onClose: () => void }) {
         >
           <div className="sy-read">
             <span>电量</span>
-            <b>{bat ? `${Math.round((bat.level || 0) * 100)}%${bat.charging ? ' · 充电中' : ''}` : '读取中…'}</b>
+            <b>
+              {bat
+                ? `${Math.round((bat.level || 0) * 100)}%${bat.charging ? ' · 充电中' : ''}`
+                : '读取中…'}
+            </b>
           </div>
           <div className="sy-read">
             <span>今日步数</span>
@@ -380,7 +393,8 @@ function ObsPage({ onClose }: { onClose: () => void }) {
         </CardRow>
 
         <div className="sy-tip">
-          开关存在本机。网页阅读、联网搜索、主动唤醒、Tether &amp; Memory 需要接上模型才会真的跑起来；天气、定位、电量、时间是现在就真的在拉。
+          开关存在本机。网页阅读、联网搜索、主动唤醒、Tether &amp;
+          Memory 需要接上模型才会真的跑起来；天气、定位、电量、时间是现在就真的在拉。
         </div>
       </div>
     </div>
@@ -463,10 +477,16 @@ function McpPage({ onClose }: { onClose: () => void }) {
               />
             </div>
             <div className="sy-row">
-              <button className={kind === 'http' ? 'sy-chip on' : 'sy-chip'} onClick={() => setKind('http')}>
+              <button
+                className={kind === 'http' ? 'sy-chip on' : 'sy-chip'}
+                onClick={() => setKind('http')}
+              >
                 HTTP
               </button>
-              <button className={kind === 'sse' ? 'sy-chip on' : 'sy-chip'} onClick={() => setKind('sse')}>
+              <button
+                className={kind === 'sse' ? 'sy-chip on' : 'sy-chip'}
+                onClick={() => setKind('sse')}
+              >
                 SSE
               </button>
               <button className="sy-btn" onClick={add}>
@@ -509,64 +529,198 @@ function McpPage({ onClose }: { onClose: () => void }) {
 
 /* ---------------- 模型供应商 ---------------- */
 
-type Model = { id: string; name: string; base: string; key: string; model: string };
+type SlotKey = 'chat' | 'tts' | 'asr' | 'vision' | 'image' | 'translate' | 'embed' | 'rerank';
 
-function ModelsPage({ onClose }: { onClose: () => void }) {
-  const [list, setList] = useState<Model[]>(() => load('peciproco.models', []));
-  const [name, setName] = useState('');
-  const [base, setBase] = useState('');
-  const [key, setKey] = useState('');
-  const [model, setModel] = useState('');
+type Slot = { name: string; base: string; key: string; model: string };
+
+const EMPTY_SLOT: Slot = { name: '', base: '', key: '', model: '' };
+
+const SLOTS: { k: SlotKey; label: string; hint: string }[] = [
+  { k: 'chat', label: '对话 API', hint: '平时聊天用的主模型' },
+  { k: 'tts', label: '语音生成 API', hint: '把文字念成语音' },
+  { k: 'asr', label: '语音识别 API', hint: '把语音转成文字' },
+  { k: 'vision', label: '识图 API', hint: '看图片、读截图' },
+  { k: 'image', label: '生图 API', hint: '画图用的模型' },
+  { k: 'translate', label: '翻译 API', hint: '外语转成中文' },
+  { k: 'embed', label: '向量 API', hint: '记忆库检索用' },
+  { k: 'rerank', label: '重排 API', hint: '检索结果排序' },
+];
+
+const SLOT_STORE = 'peciproco.apis';
+
+function SlotEditor({
+  label,
+  hint,
+  slot,
+  onSave,
+  onClear,
+  onBack,
+}: {
+  label: string;
+  hint: string;
+  slot: Slot;
+  onSave: (s: Slot) => void;
+  onClear: () => void;
+  onBack: () => void;
+}) {
+  const [d, setD] = useState<Slot>(slot);
   const [msg, setMsg] = useState('');
-  const [busy, setBusy] = useState('');
+  const [busy, setBusy] = useState(false);
 
-  const persist = (l: Model[]) => {
-    setList(l);
-    save('peciproco.models', l);
-  };
+  const set = (k: keyof Slot, v: string) => setD((s) => ({ ...s, [k]: v }));
 
-  const add = () => {
-    const n = name.trim();
-    const b = base.trim();
-    const md = model.trim();
-    if (!n || !b || !md) {
-      setMsg('名字、地址、模型都要填');
+  const test = () => {
+    const base = d.base.trim().replace(/\/+$/, '');
+    if (!base) {
+      setMsg('先填地址');
       return;
     }
-    persist([...list, { id: String(Date.now()), name: n, base: b, key: key.trim(), model: md }]);
-    setName('');
-    setBase('');
-    setKey('');
-    setModel('');
-    setMsg('已添加');
+    setBusy(true);
+    setMsg('');
+    const h: any = { 'Content-Type': 'application/json' };
+    if (d.key.trim()) h.Authorization = `Bearer ${d.key.trim()}`;
+    fetch(`${base}/models`, { headers: h })
+      .then(async (r) => {
+        if (r.ok) {
+          setMsg('通了');
+          return;
+        }
+        const r2 = await fetch(`${base}/chat/completions`, {
+          method: 'POST',
+          headers: h,
+          body: JSON.stringify({
+            model: d.model.trim() || 'gpt-4o-mini',
+            messages: [{ role: 'user', content: 'ping' }],
+            max_tokens: 1,
+          }),
+        });
+        if (r2.ok) setMsg('通了（对话接口）');
+        else setMsg(`没通 · HTTP ${r.status} / ${r2.status}`);
+      })
+      .catch(() => setMsg('连不上'))
+      .finally(() => setBusy(false));
   };
 
-  const test = (m: Model) => {
-    setBusy(m.id);
-    setMsg('');
-    const b = m.base.replace(/\/+$/, '');
-    fetch(`${b}/chat/completions`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${m.key}`,
-      },
-      body: JSON.stringify({
-        model: m.model,
-        messages: [{ role: 'user', content: 'ping' }],
-        max_tokens: 1,
-      }),
-    })
-      .then(async (r) => {
-        if (r.ok) setMsg(`${m.name} · 通了`);
-        else {
-          const t = await r.text();
-          setMsg(`${m.name} · HTTP ${r.status} ${t.slice(0, 60)}`);
-        }
-      })
-      .catch(() => setMsg(`${m.name} · 连不上`))
-      .finally(() => setBusy(''));
+  return (
+    <div className="sy">
+      <header className="sy-top">
+        <button className="sy-back" onClick={onBack} aria-label="返回">
+          ‹
+        </button>
+        <div>
+          <div className="sy-title">{label}</div>
+          <div className="sy-sub">API SLOT</div>
+        </div>
+      </header>
+
+      <div className="sy-scroll">
+        <div className="sy-card">
+          <div className="sy-card-d" style={{ marginTop: 0 }}>
+            {hint}
+          </div>
+
+          <div className="sy-body">
+            <div className="as-field">
+              <span className="as-lab">供应商名称（列表上显示的那个）</span>
+              <input
+                className="as-in"
+                placeholder="比如 go / nai / 本地语音"
+                value={d.name}
+                onChange={(e) => set('name', e.target.value)}
+              />
+            </div>
+            <div className="as-field">
+              <span className="as-lab">BASE URL</span>
+              <input
+                className="as-in"
+                placeholder="https://…/v1"
+                value={d.base}
+                onChange={(e) => set('base', e.target.value)}
+              />
+            </div>
+            <div className="as-field">
+              <span className="as-lab">API KEY</span>
+              <input
+                className="as-in"
+                placeholder="sk-…"
+                value={d.key}
+                onChange={(e) => set('key', e.target.value)}
+              />
+            </div>
+            <div className="as-field">
+              <span className="as-lab">模型</span>
+              <input
+                className="as-in"
+                placeholder="模型名"
+                value={d.model}
+                onChange={(e) => set('model', e.target.value)}
+              />
+            </div>
+
+            <div className="as-acts">
+              <button className="as-btn ghost" onClick={test} disabled={busy}>
+                {busy ? '测试中…' : '测试'}
+              </button>
+              <button
+                className="as-btn"
+                onClick={() => {
+                  onSave(d);
+                  setMsg('已保存');
+                }}
+              >
+                保存
+              </button>
+            </div>
+
+            <div className="as-acts">
+              <button
+                className="as-btn danger"
+                onClick={() => {
+                  setD(EMPTY_SLOT);
+                  onClear();
+                  setMsg('已清空');
+                }}
+              >
+                清空这一格
+              </button>
+            </div>
+
+            {msg ? <div className="sy-msg">{msg}</div> : null}
+          </div>
+        </div>
+
+        <div className="sy-tip">Key 只存在这台手机上。测试会先试 /models，不行再试 /chat/completions。</div>
+      </div>
+    </div>
+  );
+}
+
+function ModelsPage({ onClose }: { onClose: () => void }) {
+  const [all, setAll] = useState<Record<string, Slot>>(() => load(SLOT_STORE, {}));
+  const [openK, setOpenK] = useState<SlotKey | null>(null);
+
+  const persist = (n: Record<string, Slot>) => {
+    setAll(n);
+    save(SLOT_STORE, n);
   };
+
+  if (openK) {
+    const meta = SLOTS.find((s) => s.k === openK)!;
+    return (
+      <SlotEditor
+        label={meta.label}
+        hint={meta.hint}
+        slot={all[openK] || EMPTY_SLOT}
+        onBack={() => setOpenK(null)}
+        onSave={(s) => persist({ ...all, [openK]: s })}
+        onClear={() => {
+          const n = { ...all };
+          delete n[openK];
+          persist(n);
+        }}
+      />
+    );
+  }
 
   return (
     <div className="sy">
@@ -581,58 +735,24 @@ function ModelsPage({ onClose }: { onClose: () => void }) {
       </header>
 
       <div className="sy-scroll">
-        <div className="sy-card">
-          <div className="sy-card-t">添加一家</div>
-          <div className="sy-body">
-            <div className="sy-row">
-              <input className="sy-in" placeholder="名字，比如 OpenCode" value={name} onChange={(e) => setName(e.target.value)} />
-            </div>
-            <div className="sy-row">
-              <input
-                className="sy-in"
-                placeholder="Base URL，…/v1"
-                value={base}
-                onChange={(e) => setBase(e.target.value)}
-              />
-            </div>
-            <div className="sy-row">
-              <input className="sy-in" placeholder="API Key" value={key} onChange={(e) => setKey(e.target.value)} />
-            </div>
-            <div className="sy-row">
-              <input className="sy-in" placeholder="模型名" value={model} onChange={(e) => setModel(e.target.value)} />
-              <button className="sy-btn" onClick={add}>
-                添加
-              </button>
-            </div>
-            {msg ? <div className="sy-msg">{msg}</div> : null}
-          </div>
-        </div>
-
-        <div className="sy-card">
-          <div className="sy-card-t">已保存</div>
-          {list.length === 0 ? (
-            <div className="sy-empty">还没有，先在上面添一家</div>
-          ) : (
-            list.map((m) => (
-              <div className="sy-item" key={m.id}>
+        <div className="sy-card" style={{ padding: '4px 15px' }}>
+          {SLOTS.map((s) => {
+            const v = all[s.k];
+            return (
+              <button className="sy-item as-row" key={s.k} onClick={() => setOpenK(s.k)}>
                 <div className="sy-item-main">
-                  <div className="sy-item-n">{m.name}</div>
-                  <div className="sy-item-u">
-                    {m.model} · {m.base}
-                  </div>
+                  <div className="sy-item-n">{s.label}</div>
                 </div>
-                <button className="sy-test" onClick={() => test(m)} disabled={busy === m.id}>
-                  {busy === m.id ? '…' : '测试'}
-                </button>
-                <button className="sy-del" onClick={() => persist(list.filter((x) => x.id !== m.id))}>
-                  删
-                </button>
-              </div>
-            ))
-          )}
+                <span className="as-v">{v && v.name ? v.name : '未配置'}</span>
+                <span className="as-chev">›</span>
+              </button>
+            );
+          })}
         </div>
 
-        <div className="sy-tip">测试会真的发一次最小请求；Key 只存在这台手机上。</div>
+        <div className="sy-tip">
+          点一行进去填：供应商名称、地址、Key、模型。没填的会一直显示未配置。
+        </div>
       </div>
     </div>
   );
