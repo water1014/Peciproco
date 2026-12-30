@@ -1,0 +1,96 @@
+/* ---------- 模型供应商 · 槽位 ---------- */
+
+.as-row {
+  width: 100%;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.as-row:active {
+  opacity: 0.5;
+}
+
+.as-row .sy-item-n {
+  font-size: 14px;
+  letter-spacing: 0.02em;
+}
+
+.as-v {
+  flex: none;
+  margin-right: 2px;
+  font-size: 12.5px;
+  color: #8a8a8a;
+  letter-spacing: 0.02em;
+}
+
+.as-chev {
+  flex: none;
+  font-size: 17px;
+  color: #c6c6c6;
+  line-height: 1;
+}
+
+.as-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.as-lab {
+  font-size: 11px;
+  color: #9a9a9a;
+  letter-spacing: 0.08em;
+}
+
+.as-in {
+  box-sizing: border-box;
+  width: 100%;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 11px;
+  background: #fbfbfa;
+  font-family: inherit;
+  font-size: 13px;
+  color: #1c1c1c;
+  outline: none;
+}
+
+.as-acts {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.as-btn {
+  flex: 1;
+  height: 38px;
+  border: 0;
+  border-radius: 11px;
+  background: #1c1c1c;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.as-btn.ghost {
+  background: rgba(0, 0, 0, 0.05);
+  color: #3a3a3a;
+}
+
+.as-btn.danger {
+  background: rgba(0, 0, 0, 0.05);
+  color: #b0604f;
+}
+
+.as-btn:active {
+  transform: scale(0.96);
+}
+
+.as-btn:disabled {
+  opacity: 0.5;
+}
