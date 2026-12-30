@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import Chat from './Chat';
 import Settings from './Settings';
+import MusicCard from './MusicCard';
 import './boost.css';
 
 type Tab = 'chat' | 'diary' | 'home' | 'memory' | 'settings';
@@ -12,8 +13,6 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'memory', label: 'Memory' },
   { id: 'settings', label: 'Settings' },
 ];
-
-const WAVE = [4, 8, 14, 6, 12, 18, 9, 15, 22, 12, 8, 17, 11, 20, 14, 7, 13, 19, 9, 5];
 
 const DRAWER_MENU = [
   { label: '日记', img: 'img/1798395153516.png' },
@@ -142,57 +141,7 @@ function Home({ onMenu }: { onMenu: () => void }) {
         <div className="h-caption">一滴淚的重量取決於落在誰的心上</div>
       </section>
 
-      <section className="h-card">
-        <div className="h-card-top">
-          <span>◎ PRIVATE TAPE / 001</span>
-          <span>一起听 ↗</span>
-        </div>
-
-        <div className="h-card-body">
-          <div className="h-stack">
-            <div className="h-pol p1">
-              <span
-                className="h-pol-img"
-                style={{ backgroundImage: 'url(img/1798394945563.png)' }}
-              />
-            </div>
-            <div className="h-pol p2">
-              <span
-                className="h-pol-img"
-                style={{ backgroundImage: 'url(img/1798395072290.png)' }}
-              />
-            </div>
-          </div>
-
-          <div className="h-player">
-            <div className="h-track">Still raining.</div>
-            <div className="h-artist">特别的人</div>
-            <div className="h-days">在一起的第 7 天</div>
-            <div className="h-wave">
-              {WAVE.map((h, i) => (
-                <i key={i} style={{ height: h }} />
-              ))}
-            </div>
-            <div className="h-since">SINCE 2026.12.24</div>
-          </div>
-        </div>
-
-        <div className="h-progress">
-          <span>00:00</span>
-          <div className="h-bar">
-            <i />
-          </div>
-          <span>00:00</span>
-        </div>
-
-        <div className="h-controls">
-          <button className="hc">♡</button>
-          <button className="hc">⏮</button>
-          <button className="hc play">▶</button>
-          <button className="hc">⏭</button>
-          <button className="hc">≡</button>
-        </div>
-      </section>
+      <MusicCard />
 
       <section className="h-moments">
         <div className="h-moments-title">— Our moments</div>
