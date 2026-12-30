@@ -1,0 +1,92 @@
+/* ---------- 思考行 / 顶栏图标 ---------- */
+
+.ch-think-wrap {
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  max-width: 92%;
+}
+
+.ch-think {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.ch-think:active {
+  background: rgba(0, 0, 0, 0.035);
+}
+
+.ch-star {
+  font-size: 11px;
+  line-height: 1;
+  color: #8e8e8e;
+}
+
+.ch-think-t {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  color: #6a6a6a;
+}
+
+.ch-think-s {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: #a2a2a2;
+}
+
+.ch-think svg {
+  width: 12px;
+  height: 12px;
+  color: #b0b0b0;
+  transition: transform 0.22s ease;
+}
+
+.ch-think svg.up {
+  transform: rotate(180deg);
+}
+
+.ch-thought {
+  padding: 13px 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.05);
+  font-family: 'Huiwen Mincho', 'Songti SC', serif;
+  font-size: 13px;
+  line-height: 1.95;
+  letter-spacing: 0.02em;
+  color: #4a4a4a;
+  animation: msgIn 0.28s ease both;
+}
+
+/* 顶栏圆钮：收细一点 */
+
+.ch-round {
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+}
+
+.ch-round svg {
+  width: 15.5px;
+  height: 15.5px;
+}
+
+.ch-square {
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+}
