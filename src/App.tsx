@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import Chat from './Chat';
 import Settings from './Settings';
 import MusicCard from './MusicCard';
+import Memory from './Memory';
 import './boost.css';
 
 type Tab = 'chat' | 'diary' | 'home' | 'memory' | 'settings';
@@ -259,7 +260,7 @@ export default function App() {
 
   return (
     <div className="app">
-      {tab !== 'chat' && (
+      {tab !== 'chat' && tab !== 'memory' && (
         <div
           className="h-wall"
           style={{ backgroundImage: `url(${WALLPAPER})` }}
@@ -274,6 +275,8 @@ export default function App() {
           <Chat onMenu={() => setMenu(true)} />
         ) : tab === 'settings' ? (
           <Settings onMenu={() => setMenu(true)} />
+        ) : tab === 'memory' ? (
+          <Memory onMenu={() => setMenu(true)} />
         ) : (
           <Soon label={TABS.find((t) => t.id === tab)!.label} onMenu={() => setMenu(true)} />
         )}
