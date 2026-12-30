@@ -18,9 +18,16 @@ export default function Memory({ onMenu }: { onMenu: () => void }) {
   return (
     <div className="mem">
       <iframe className="mem-frame" src="memory/book.html" title="永恒之书" />
-      <button className="mem-menu" onClick={onMenu} aria-label="侧栏">
-        <MenuIcon />
-      </button>
+      <div className="mem-top">
+        <button
+          className="mem-menu"
+          onTouchStart={(e) => e.stopPropagation()}
+          onClick={onMenu}
+          aria-label="侧栏"
+        >
+          <MenuIcon />
+        </button>
+      </div>
     </div>
   );
 }
