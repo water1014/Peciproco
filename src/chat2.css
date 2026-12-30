@@ -1,58 +1,119 @@
-/* ---------- 思考行（左对齐，照参考图） ---------- */
+/* ---------- 消息区（Operit 式） ---------- */
 
-.ch-think-wrap {
+.op-msg {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
   gap: 7px;
-  min-width: 0;
+  animation: msgIn 0.3s ease both;
 }
 
-.ch-think-who {
+.op-msg.her {
+  align-items: flex-start;
+  max-width: 100%;
+}
+
+.op-msg.me {
+  align-items: flex-end;
+}
+
+.op-head {
   font-family: Georgia, 'Times New Roman', serif;
-  font-size: 11.5px;
-  letter-spacing: 0.14em;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: #a2a2a2;
+}
+
+.op-head b {
+  font-weight: 400;
+  font-family: 'Huiwen Mincho', 'Songti SC', serif;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  color: #6f6f6f;
+}
+
+.op-text {
+  font-size: 15px;
+  line-height: 1.8;
+  letter-spacing: 0.01em;
+  color: #1c1c1c;
+  word-break: break-word;
+}
+
+.op-bubble {
+  max-width: 82%;
+  padding: 11px 15px;
+  border-radius: 18px;
+  background: rgba(0, 0, 0, 0.045);
+  font-size: 15px;
+  line-height: 1.72;
+  letter-spacing: 0.01em;
+  color: #1c1c1c;
+  word-break: break-word;
+}
+
+.op-time {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: #bcbcbc;
+}
+
+.op-meta {
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  color: #c6c6c6;
+}
+
+.op-star {
+  font-size: 13px;
+  line-height: 1;
   color: #8a8a8a;
 }
 
-.ch-think {
+.op-think {
   display: flex;
   align-items: center;
   gap: 9px;
   padding: 0;
   border: 0;
   background: none;
-  font-family: inherit;
-  cursor: pointer;
-}
-
-.ch-think:active {
-  opacity: 0.55;
-}
-
-.ch-star {
-  font-size: 13px;
-  line-height: 1;
-  color: #8a8a8a;
-}
-
-.ch-think-t,
-.ch-think-s {
   font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   font-size: 15px;
   letter-spacing: 0.06em;
   color: #1c1c1c;
+  cursor: pointer;
 }
 
-.ch-think svg {
+.op-think:active {
+  opacity: 0.5;
+}
+
+.op-think svg {
   width: 13px;
   height: 13px;
   color: #8a8a8a;
-  transition: transform 0.22s ease;
 }
 
-.ch-think svg.up {
-  transform: rotate(180deg);
+.op-img {
+  width: 152px;
+  height: 152px;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: #e9e9e9 center / cover no-repeat;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+}
+
+.op-img:active {
+  transform: scale(0.97);
+}
+
+/* 消息区留白 */
+
+.ch-body {
+  gap: 18px;
+  padding: 14px 16px 22px;
 }
 
 /* ---------- 底部卡片：停在底栏上面 ---------- */
