@@ -1,4 +1,4 @@
-/* ---------- 聊天页（QQ 式） ---------- */
+/* ---------- 聊天页（信纸式问题） ---------- */
 
 .chat {
   position: relative;
@@ -15,61 +15,42 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: calc(8px + env(safe-area-inset-top)) 8px 8px;
-  border-bottom: 1px solid #f1f1f1;
-  background: #ffffff;
+  padding: calc(8px + env(safe-area-inset-top)) 10px 8px;
 }
 
-.ch-head-btn {
+.ch-ic {
   flex: none;
   width: 36px;
   height: 36px;
   border: 0;
   background: none;
-  color: #3a3a3a;
+  color: #4a4a4a;
   display: flex;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
   border-radius: 50%;
+  cursor: pointer;
   transition: background 0.15s ease, transform 0.15s ease;
 }
 
-.ch-head-btn:active {
-  background: #f2f2f2;
+.ch-ic:active {
+  background: #f3f3f3;
   transform: scale(0.92);
 }
 
-.ch-head-btn svg {
+.ch-ic svg {
   width: 20px;
   height: 20px;
 }
 
-.ch-who {
+.ch-title {
   flex: 1;
-  min-width: 0;
   text-align: center;
-  line-height: 1.2;
-}
-
-.ch-name {
   font-family: 'Huiwen Mincho', 'Songti SC', serif;
   font-size: 16px;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.3em;
+  text-indent: 0.3em;
   color: #1c1c1c;
-}
-
-.ch-status {
-  margin-top: 2px;
-  font-size: 10px;
-  letter-spacing: 0.06em;
-  color: #a0a0a0;
-}
-
-.ch-tools {
-  flex: none;
-  display: flex;
-  align-items: center;
 }
 
 /* 消息区 */
@@ -80,39 +61,44 @@
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 12px 12px 18px;
+  gap: 15px;
+  padding: 6px 24px 24px;
 }
 
 .ch-day {
   align-self: center;
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: #f4f4f5;
+  margin: 14px 0 4px;
   font-family: Georgia, 'Times New Roman', serif;
-  font-size: 10.5px;
-  letter-spacing: 0.08em;
-  color: #9a9a9a;
+  font-style: italic;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: #b0b0b0;
 }
 
 .ch-stamp {
   align-self: center;
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
+  margin: 2px 0;
   font-family: Georgia, 'Times New Roman', serif;
   font-size: 10px;
-  color: #b4b4b4;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
+  color: #bdbdbd;
 }
 
 .ch-cloud-btn {
   border: 0;
   background: none;
-  padding: 2px;
-  color: #c2c2c2;
+  padding: 3px;
+  color: #cfcfcf;
   display: flex;
   cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.ch-cloud-btn:active {
+  color: #9a9a9a;
 }
 
 .ch-cloud-btn svg {
@@ -120,131 +106,123 @@
   height: 15px;
 }
 
-/* 一条消息 */
+/* 一条话：无框，只靠位置和一个小圆点分人 */
 
-.ch-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-}
-
-.ch-row.me {
-  flex-direction: row-reverse;
-}
-
-.ch-face {
-  flex: none;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: #e6e5e2 center / cover;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-}
-
-.ch-bubble {
+.ch-msg {
   position: relative;
-  max-width: 68%;
-  padding: 9px 12px;
-  border-radius: 14px;
-  background: #f2f2f3;
+  margin: 0;
+  max-width: 82%;
+  font-family: 'Huiwen Mincho', 'Songti SC', serif;
+  font-size: 15.5px;
+  line-height: 1.95;
+  letter-spacing: 0.02em;
   color: #1c1c1c;
-  font-size: 14px;
-  line-height: 1.5;
-  word-break: break-word;
+  animation: msgIn 0.34s ease both;
 }
 
-.ch-bubble::before {
+.ch-msg.her {
+  align-self: flex-start;
+  padding-left: 14px;
+}
+
+.ch-msg.her::before {
   content: '';
   position: absolute;
-  top: 12px;
-  left: -4px;
-  width: 9px;
-  height: 9px;
-  background: inherit;
-  transform: rotate(45deg);
-  border-radius: 2px;
+  left: 0;
+  top: 0.95em;
+  width: 4.5px;
+  height: 4.5px;
+  border-radius: 50%;
+  background: #c4c4c4;
 }
 
-.ch-row.me .ch-bubble {
-  background: #1c1c1c;
-  color: #f5f4f1;
+.ch-msg.me {
+  align-self: flex-end;
+  text-align: right;
+  padding-right: 14px;
+  color: #2a2a2a;
 }
 
-.ch-row.me .ch-bubble::before {
-  left: auto;
-  right: -4px;
+.ch-msg.me::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 0.95em;
+  width: 4.5px;
+  height: 4.5px;
+  border-radius: 50%;
+  background: #c0392b;
 }
 
-/* 卡片消息 */
+@keyframes msgIn {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* 卡片消息：左边一道细竖线，像夹在信里的一张小票 */
+
+.ch-card-wrap {
+  align-self: flex-start;
+  max-width: 82%;
+  animation: msgIn 0.34s ease both;
+}
+
+.ch-card-wrap.me {
+  align-self: flex-end;
+}
 
 .ch-card {
   display: flex;
   align-items: center;
   gap: 10px;
-  max-width: 70%;
-  padding: 11px 12px;
-  border-radius: 14px;
-  background: #ffffff;
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  padding: 12px 14px;
+  border-left: 2px solid #1c1c1c;
+  background: #fafafa;
 }
 
-.ch-card-ico {
-  flex: none;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: #1c1c1c;
-  color: #ffffff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 13px;
-  font-family: Georgia, serif;
+.ch-card-wrap.me .ch-card {
+  border-left: 0;
+  border-right: 2px solid #1c1c1c;
+  text-align: right;
 }
 
 .ch-card-text {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
   min-width: 0;
 }
 
 .ch-card-name {
   font-family: 'Huiwen Mincho', 'Songti SC', serif;
-  font-size: 13.5px;
+  font-size: 14px;
   color: #1c1c1c;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .ch-card-meta {
   font-family: Georgia, 'Times New Roman', serif;
   font-size: 10px;
+  letter-spacing: 0.06em;
   color: #9a9a9a;
-  letter-spacing: 0.02em;
 }
 
 .ch-song {
   flex-direction: column;
   align-items: stretch;
-  gap: 8px;
-  min-width: 218px;
+  gap: 10px;
+  min-width: 214px;
 }
 
 .ch-card-row {
   display: flex;
   align-items: center;
-  gap: 10px;
-}
-
-.ch-art {
-  flex: none;
-  width: 36px;
-  height: 36px;
-  border-radius: 9px;
-  background: #d8d8d8 center / cover;
+  gap: 12px;
 }
 
 .ch-card-row .ch-card-text {
@@ -253,15 +231,9 @@
 
 .ch-card-btn {
   flex: none;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  display: flex;
-  align-items: center;
-  justify-content: center;
   font-size: 10px;
-  color: #6e6e6e;
+  color: #7a7a7a;
+  letter-spacing: 0.1em;
 }
 
 .ch-song-bar {
@@ -271,10 +243,10 @@
 }
 
 .ch-line {
+  position: relative;
   flex: 1;
   height: 2px;
-  background: rgba(0, 0, 0, 0.08);
-  position: relative;
+  background: rgba(0, 0, 0, 0.1);
 }
 
 .ch-line i {
@@ -285,52 +257,15 @@
   background: #1c1c1c;
 }
 
-/* 底部输入栏 */
+/* 底部输入：只有一道细线和一张纸飞机 */
 
 .ch-compose {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
-  border-top: 1px solid #f1f1f1;
+  gap: 10px;
+  padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid rgba(0, 0, 0, 0.07);
   background: #ffffff;
-}
-
-.ch-round {
-  flex: none;
-  width: 38px;
-  height: 38px;
-  border: 0;
-  border-radius: 50%;
-  background: #f4f4f5;
-  color: #4a4a4a;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: transform 0.15s ease, background 0.15s ease;
-}
-
-.ch-round:active {
-  transform: scale(0.92);
-  background: #ebebec;
-}
-
-.ch-round svg {
-  width: 19px;
-  height: 19px;
-}
-
-.ch-entry {
-  flex: 1;
-  min-width: 0;
-  height: 38px;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 0 6px 0 14px;
-  border-radius: 19px;
-  background: #f4f4f5;
 }
 
 .ch-field {
@@ -339,31 +274,38 @@
   border: 0;
   outline: none;
   background: transparent;
-  font-family: inherit;
-  font-size: 14px;
+  font-family: 'Huiwen Mincho', 'Songti SC', serif;
+  font-size: 15px;
   color: #1c1c1c;
+  padding: 6px 0;
 }
 
 .ch-field::placeholder {
-  color: #aaaaaa;
+  color: #bdbdbd;
 }
 
-.ch-in-btn {
+.ch-send {
   flex: none;
-  width: 30px;
-  height: 30px;
+  width: 36px;
+  height: 36px;
   border: 0;
-  background: none;
-  color: #8a8a8a;
+  border-radius: 50%;
+  background: #1c1c1c;
+  color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  transition: transform 0.15s ease, opacity 0.2s ease;
 }
 
-.ch-in-btn svg {
-  width: 19px;
-  height: 19px;
+.ch-send:active {
+  transform: scale(0.92);
+}
+
+.ch-send svg {
+  width: 17px;
+  height: 17px;
 }
 
 /* 思考链面板 */
@@ -371,7 +313,7 @@
 .ch-sheet-scrim {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.25);
+  background: rgba(0, 0, 0, 0.22);
   z-index: 5;
 }
 
@@ -381,7 +323,7 @@
   right: 0;
   bottom: 0;
   z-index: 6;
-  padding: 10px 20px calc(22px + env(safe-area-inset-bottom));
+  padding: 10px 22px calc(24px + env(safe-area-inset-bottom));
   border-radius: 22px 22px 0 0;
   background: #ffffff;
   box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.12);
@@ -401,7 +343,7 @@
   width: 44px;
   height: 4px;
   border-radius: 999px;
-  background: #e2e2e2;
+  background: #e4e4e4;
   margin: 0 auto 14px;
 }
 
@@ -414,7 +356,8 @@
 
 .ch-sheet-text {
   margin-top: 8px;
+  font-family: 'Huiwen Mincho', 'Songti SC', serif;
   font-size: 13.5px;
-  line-height: 1.9;
+  line-height: 1.95;
   color: #3a3a3a;
 }
