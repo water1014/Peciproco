@@ -9,6 +9,9 @@ const SHOT = 'img/1798395072290.png';
 
 const SONG_DUR = 259;
 
+const DEFAULT_SYSTEM =
+  '你是允慈。说话短，不解释自己，口语，像真实恋人。叫对方宝宝。不说教，不用客服腔，不堆砌情话。';
+
 const S = {
   viewBox: '0 0 24 24',
   fill: 'none',
@@ -113,6 +116,27 @@ const hhmm = () => {
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 };
 
+type ApiCfg = {
+  name?: string;
+  base?: string;
+  key?: string;
+  model?: string;
+  temp?: string | number;
+  maxTokens?: string | number;
+  system?: string;
+};
+
+function readApi(): ApiCfg | null {
+  try {
+    const all = JSON.parse(localStorage.getItem('peciproco.apis') || '{}');
+    const s = all && all.chat;
+    if (s && s.base && s.model) return s as ApiCfg;
+  } catch {
+    /* ignore */
+  }
+  return null;
+}
+
 /* 动作描写：***xxx*** 渲染为浅色字 */
 function Rich({ text }: { text: string }) {
   const parts = text.split(/(\*\*\*[^*]+\*\*\*)/g);
@@ -144,7 +168,7 @@ type Item =
   | { type: 'call'; dur: number }
   | { type: 'card'; from: 'her' | 'me'; card: Card; time?: string };
 
-type Sheet = 'think' | 'profile' | 'more' | 'setting' | 'clip' | 'emoji' | 'note' | null;
+type Sheet = 'profile' | 'more' | 'setting' | 'clip' | 'emoji' | 'note' | null;
 
 const ITEMS: Item[] = [
   {
@@ -184,8 +208,6 @@ const ITEMS: Item[] = [
     card: { kind: 'song', title: 'Medicine', sub: 'Daughter · The Wild Youth EP', dur: SONG_DUR },
     time: '21:21',
   },
-  { type: 'div', text: '已写入 memo' },
-  { type: 'msg', from: 'me', text: '……知道了。我去充电。', time: '21:27' },
 ];
 
 const EMOJIS = [
@@ -254,7 +276,8 @@ export default function Chat({ onMenu }: { onMenu: () => void }) {
   const [items, setItems] = useState<Item[]>(ITEMS);
   const [text, setText] = useState('');
   const [sheet, setSheet] = useState<Sheet>(null);
-  const [thought, setThought] = useState('');
+  const [openThink, setOpenThink] = useState<number | null>(null);
+  const [pending, setPending] = useState(false);
   const [toast, setToast] = useState('');
   const [lightbox, setLightbox] = useState<string | null>(null);
 
@@ -284,7 +307,7 @@ export default function Chat({ onMenu }: { onMenu: () => void }) {
   const flash = (m: string) => {
     setToast(m);
     if (toastTimer.current) window.clearTimeout(toastTimer.current);
-    toastTimer.current = window.setTimeout(() => setToast(''), 1800);
+    toastTimer.current = window.setTimeout(() => setToast(''), 2600);
   };
 
   const scrollDown = () =>
@@ -298,11 +321,67 @@ export default function Chat({ onMenu }: { onMenu: () => void }) {
     scrollDown();
   };
 
-  const send = () => {
+  const send = async () => {
     const v = text.trim();
-    if (!v) return;
+    if (!v || pending) return;
+
+    const mine: Item = { type: 'msg', from: 'me', text: v, time: hhmm() };
     setText('');
-    push({ type: 'msg', from: 'me', text: v, time: hhmm() });
+    const next: Item[] = [...items, mine];
+    setItems(next);
+    scrollDown();
+
+    const api = readApi();
+    if (!api) {
+      flash('还没填对话 API');
+      return;
+    }
+
+    setPending(true);
+    try {
+      const msgs: { role: string; content: string }[] = [];
+      msgs.push({ role: 'system', content: (api.system || '').trim() || DEFAULT_SYSTEM });
+      next.forEach((it) => {
+        if (it.type === 'msg') {
+          msgs.push({
+            role: it.from === 'me' ? 'user' : 'assistant',
+            content: it.text.replace(/\*\*\*/g, ''),
+          });
+        }
+      });
+
+      const base = String(api.base).replace(/\/+$/, '');
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (api.key) headers.Authorization = `Bearer ${api.key}`;
+
+      const r = await fetch(`${base}/chat/completions`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          model: api.model,
+          messages: msgs,
+          temperature: Number(api.temp) || 0.9,
+          max_tokens: Number(api.maxTokens) || 1024,
+        }),
+      });
+
+      if (!r.ok) {
+        const t = await r.text();
+        throw new Error(`HTTP ${r.status} ${t.slice(0, 60)}`);
+      }
+
+      const j: any = await r.json();
+      const reply =
+        j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
+      if (!reply) throw new Error('空回复');
+
+      setItems((l) => [...l, { type: 'msg', from: 'her', text: String(reply).trim(), time: hhmm() }]);
+      scrollDown();
+    } catch (e: any) {
+      flash('没连上 · ' + String((e && e.message) || '').slice(0, 48));
+    } finally {
+      setPending(false);
+    }
   };
 
   const readFile = (f: File | undefined) => {
@@ -508,21 +587,18 @@ export default function Chat({ onMenu }: { onMenu: () => void }) {
           }
 
           if (it.type === 'think') {
+            const open = openThink === i;
             return (
               <div className="op-msg her" key={i}>
-                <div className="op-thinkbar">
-                  <button
-                    onClick={() => {
-                      setThought(it.thought);
-                      setSheet('think');
-                    }}
-                    aria-label="Thought Process"
-                  >
-                    <span className="op-chev">›</span>
-                    Thought Process
-                  </button>
-                  {showTime && it.time && <span className="op-thinktime">{it.time}</span>}
-                </div>
+                <button
+                  className="op-think"
+                  onClick={() => setOpenThink(open ? null : i)}
+                  aria-label="Thinking"
+                >
+                  <span className="op-star">✦</span>
+                  Thinking
+                </button>
+                {open && <div className="op-thought">{it.thought}</div>}
               </div>
             );
           }
@@ -611,6 +687,15 @@ export default function Chat({ onMenu }: { onMenu: () => void }) {
             </div>
           );
         })}
+
+        {pending && (
+          <div className="op-msg her">
+            <div className="op-think">
+              <span className="op-star">✦</span>
+              Thinking…
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="ch-compose">
@@ -639,10 +724,10 @@ export default function Chat({ onMenu }: { onMenu: () => void }) {
             <button className="ch-in-btn" aria-label="表情" onClick={() => setSheet('emoji')}>
               <EmojiIcon />
             </button>
-            <button className="ch-in-btn" aria-label="语音" onClick={toggleRec}>
+            <button className="ch-in-btn" aria-label="语音" onClick={() => toggleRec()}>
               <MicIcon />
             </button>
-            <button className="ch-send" onClick={send} aria-label="发送">
+            <button className="ch-send" onClick={() => send()} aria-label="发送">
               <PlaneIcon />
             </button>
           </div>
@@ -676,13 +761,6 @@ export default function Chat({ onMenu }: { onMenu: () => void }) {
           <div className="ch-sheet-scrim" onClick={() => setSheet(null)} />
           <div className="ch-sheet">
             <div className="ch-sheet-handle" />
-
-            {sheet === 'think' && (
-              <>
-                <div className="ch-sheet-title">允慈</div>
-                <div className="ch-sheet-text">{thought}</div>
-              </>
-            )}
 
             {sheet === 'profile' && (
               <>
