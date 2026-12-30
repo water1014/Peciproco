@@ -531,9 +531,25 @@ function McpPage({ onClose }: { onClose: () => void }) {
 
 type SlotKey = 'chat' | 'tts' | 'asr' | 'vision' | 'image' | 'translate' | 'embed' | 'rerank';
 
-type Slot = { name: string; base: string; key: string; model: string };
+type Slot = {
+  name: string;
+  base: string;
+  key: string;
+  model: string;
+  temp: string;
+  maxTokens: string;
+  system: string;
+};
 
-const EMPTY_SLOT: Slot = { name: '', base: '', key: '', model: '' };
+const EMPTY_SLOT: Slot = {
+  name: '',
+  base: '',
+  key: '',
+  model: '',
+  temp: '0.9',
+  maxTokens: '1024',
+  system: '',
+};
 
 const SLOTS: { k: SlotKey; label: string; hint: string }[] = [
   { k: 'chat', label: '对话 API', hint: '平时聊天用的主模型' },
@@ -563,11 +579,12 @@ function SlotEditor({
   onClear: () => void;
   onBack: () => void;
 }) {
-  const [d, setD] = useState<Slot>(slot);
+  const [d, setD] = useState<Slot>({ ...EMPTY_SLOT, ...slot });
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
 
   const set = (k: keyof Slot, v: string) => setD((s) => ({ ...s, [k]: v }));
+  const ready = !!(d.base.trim() && d.model.trim());
 
   const test = () => {
     const base = d.base.trim().replace(/\/+$/, '');
@@ -615,20 +632,27 @@ function SlotEditor({
 
       <div className="sy-scroll">
         <div className="sy-card">
-          <div className="sy-card-d" style={{ marginTop: 0 }}>
-            {hint}
+          <div className="sy-card-h">
+            <div className="sy-card-txt">
+              <div className="sy-card-t">{hint}</div>
+              <div className="sy-card-d">{ready ? `${d.model} · ${d.base}` : '还没填完'}</div>
+            </div>
+            <span className={ready ? 'as-state on' : 'as-state'}>{ready ? '已配置' : '未配置'}</span>
           </div>
+        </div>
 
-          <div className="sy-body">
+        <div className="sy-card">
+          <div className="sy-body" style={{ marginTop: 0, paddingTop: 0, borderTop: 0 }}>
             <div className="as-field">
-              <span className="as-lab">供应商名称（列表上显示的那个）</span>
+              <span className="as-lab">供应商名称</span>
               <input
                 className="as-in"
-                placeholder="比如 go / nai / 本地语音"
+                placeholder="列表右边显示的名字，比如 go / nai"
                 value={d.name}
                 onChange={(e) => set('name', e.target.value)}
               />
             </div>
+
             <div className="as-field">
               <span className="as-lab">BASE URL</span>
               <input
@@ -638,6 +662,7 @@ function SlotEditor({
                 onChange={(e) => set('base', e.target.value)}
               />
             </div>
+
             <div className="as-field">
               <span className="as-lab">API KEY</span>
               <input
@@ -647,6 +672,7 @@ function SlotEditor({
                 onChange={(e) => set('key', e.target.value)}
               />
             </div>
+
             <div className="as-field">
               <span className="as-lab">模型</span>
               <input
@@ -657,39 +683,75 @@ function SlotEditor({
               />
             </div>
 
-            <div className="as-acts">
-              <button className="as-btn ghost" onClick={test} disabled={busy}>
-                {busy ? '测试中…' : '测试'}
-              </button>
-              <button
-                className="as-btn"
-                onClick={() => {
-                  onSave(d);
-                  setMsg('已保存');
-                }}
-              >
-                保存
-              </button>
+            <div className="as-two">
+              <div className="as-field">
+                <span className="as-lab">温度</span>
+                <input
+                  className="as-in"
+                  inputMode="decimal"
+                  placeholder="0.9"
+                  value={d.temp}
+                  onChange={(e) => set('temp', e.target.value.replace(/[^0-9.]/g, ''))}
+                />
+              </div>
+              <div className="as-field">
+                <span className="as-lab">最大输出</span>
+                <input
+                  className="as-in"
+                  inputMode="numeric"
+                  placeholder="1024"
+                  value={d.maxTokens}
+                  onChange={(e) => set('maxTokens', e.target.value.replace(/[^0-9]/g, ''))}
+                />
+              </div>
             </div>
 
-            <div className="as-acts">
-              <button
-                className="as-btn danger"
-                onClick={() => {
-                  setD(EMPTY_SLOT);
-                  onClear();
-                  setMsg('已清空');
-                }}
-              >
-                清空这一格
-              </button>
+            <div className="as-field">
+              <span className="as-lab">系统提示词</span>
+              <textarea
+                className="as-area"
+                placeholder="留空就用默认的允慈人设"
+                value={d.system}
+                onChange={(e) => set('system', e.target.value)}
+              />
             </div>
-
-            {msg ? <div className="sy-msg">{msg}</div> : null}
           </div>
         </div>
 
-        <div className="sy-tip">Key 只存在这台手机上。测试会先试 /models，不行再试 /chat/completions。</div>
+        <div className="as-acts">
+          <button className="as-btn ghost" onClick={test} disabled={busy}>
+            {busy ? '测试中…' : '测试'}
+          </button>
+          <button
+            className="as-btn"
+            onClick={() => {
+              onSave(d);
+              setMsg('已保存');
+            }}
+          >
+            保存
+          </button>
+        </div>
+
+        <div className="as-acts">
+          <button
+            className="as-btn danger"
+            onClick={() => {
+              setD(EMPTY_SLOT);
+              onClear();
+              setMsg('已清空');
+            }}
+          >
+            清空这一格
+          </button>
+        </div>
+
+        {msg ? <div className="sy-msg">{msg}</div> : null}
+
+        <div className="sy-tip">
+          Key 只存在这台手机上。测试会先试 /models，不行再试 /chat/completions。
+          对话 API 保存后，聊天页发消息就会真的请求它。
+        </div>
       </div>
     </div>
   );
@@ -738,10 +800,12 @@ function ModelsPage({ onClose }: { onClose: () => void }) {
         <div className="sy-card" style={{ padding: '4px 15px' }}>
           {SLOTS.map((s) => {
             const v = all[s.k];
+            const ready = !!(v && v.base && v.model);
             return (
               <button className="sy-item as-row" key={s.k} onClick={() => setOpenK(s.k)}>
                 <div className="sy-item-main">
                   <div className="sy-item-n">{s.label}</div>
+                  <div className="as-sub">{ready ? v!.model : s.hint}</div>
                 </div>
                 <span className="as-v">{v && v.name ? v.name : '未配置'}</span>
                 <span className="as-chev">›</span>
@@ -751,7 +815,7 @@ function ModelsPage({ onClose }: { onClose: () => void }) {
         </div>
 
         <div className="sy-tip">
-          点一行进去填：供应商名称、地址、Key、模型。没填的会一直显示未配置。
+          点一行进去填：供应商名称、地址、Key、模型、温度、最大输出、系统提示词。
         </div>
       </div>
     </div>
