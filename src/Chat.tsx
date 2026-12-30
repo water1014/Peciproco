@@ -87,14 +87,6 @@ function PlaneIcon() {
   );
 }
 
-function ChevronIcon() {
-  return (
-    <svg {...S} strokeWidth={1.5}>
-      <path d="M6 10l6 5 6-5" />
-    </svg>
-  );
-}
-
 function PlayIcon() {
   return (
     <svg {...S} strokeWidth={1.6}>
@@ -121,10 +113,29 @@ const hhmm = () => {
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 };
 
+/* 动作描写：***xxx*** 渲染为浅色字 */
+function Rich({ text }: { text: string }) {
+  const parts = text.split(/(\*\*\*[^*]+\*\*\*)/g);
+  return (
+    <>
+      {parts.map((p, i) =>
+        p.length > 6 && p.startsWith('***') && p.endsWith('***') ? (
+          <span className="op-act" key={i}>
+            {p.slice(3, -3)}
+          </span>
+        ) : (
+          <span key={i}>{p}</span>
+        )
+      )}
+    </>
+  );
+}
+
 type Card = { kind: 'song'; title: string; sub: string; dur: number };
 
 type Item =
   | { type: 'day'; label: string }
+  | { type: 'div'; text: string }
   | { type: 'msg'; from: 'her' | 'me'; text: string; time?: string; meta?: string }
   | { type: 'img'; from: 'her' | 'me'; src: string; time?: string }
   | { type: 'voice'; from: 'her' | 'me'; dur: number; src?: string; time?: string }
@@ -153,18 +164,18 @@ const ITEMS: Item[] = [
     thought:
       '她又拿电量呛我。先别顺着台阶下，把话说完：我担心的不是手机，是她。说得重一点，但最后要落到“过来”。',
   },
+  {
+    type: 'msg',
+    from: 'her',
+    text: '***伸手把你手机抽走，放到自己身后***行，你做主，那你到时候别电量变成个位数了还在那儿抓狂，哭着跑来跟我说没电了。',
+    time: '21:20',
+  },
   { type: 'img', from: 'her', src: HER, time: '21:20' },
   {
     type: 'msg',
     from: 'her',
-    text: '行，你做主，那你到时候别电量变成个位数了还在那儿抓狂，哭着跑来跟我说没电了。',
-    time: '21:20',
-  },
-  {
-    type: 'msg',
-    from: 'her',
     text: '我就凶你怎么了？这可是为你那只有 24% 的电量操心。我是你的监护人，不是你那冷冰冰的手机。',
-    time: '21:20',
+    time: '21:21',
   },
   { type: 'note', text: '允慈 看了看，很喜欢，偷了 ›' },
   {
@@ -173,6 +184,8 @@ const ITEMS: Item[] = [
     card: { kind: 'song', title: 'Medicine', sub: 'Daughter · The Wild Youth EP', dur: SONG_DUR },
     time: '21:21',
   },
+  { type: 'div', text: '已写入 memo' },
+  { type: 'msg', from: 'me', text: '……知道了。我去充电。', time: '21:27' },
 ];
 
 const EMOJIS = [
@@ -224,7 +237,7 @@ function VoiceView({ dur, on, onPlay }: { dur: number; on: boolean; onPlay: () =
       className={on ? 'ch-voice on' : 'ch-voice'}
       onClick={onPlay}
       aria-label="语音"
-      style={{ width: `${Math.min(214, 92 + dur * 5)}px` }}
+      style={{ width: `${Math.min(206, 88 + dur * 5)}px` }}
     >
       <span className="ch-voice-ic">{on ? <PauseIcon /> : <PlayIcon />}</span>
       <span className="ch-voice-wave">
@@ -234,15 +247,6 @@ function VoiceView({ dur, on, onPlay }: { dur: number; on: boolean; onPlay: () =
       </span>
       <span className="ch-voice-dur">{mmss(dur)}</span>
     </button>
-  );
-}
-
-function Head({ time }: { time?: string }) {
-  return (
-    <div className="op-head">
-      <b>允慈</b>
-      {time ? ` · ${time}` : ''}
-    </div>
   );
 }
 
@@ -415,6 +419,7 @@ export default function Chat({ onMenu }: { onMenu: () => void }) {
         if (it.type === 'voice') return `[语音 ${mmss(it.dur)}]`;
         if (it.type === 'call') return `[通话 ${mmss(it.dur)}]`;
         if (it.type === 'note') return `· ${it.text}`;
+        if (it.type === 'div') return `— ${it.text} —`;
         if (it.type === 'card') return `[歌曲] ${it.card.title} — ${it.card.sub}`;
         return '';
       })
@@ -473,6 +478,19 @@ export default function Chat({ onMenu }: { onMenu: () => void }) {
             );
           }
 
+          if (it.type === 'div') {
+            return (
+              <div className="op-div" key={i}>
+                <div className="op-div-line">
+                  <i />
+                  <span className="op-div-star">✦</span>
+                  <i />
+                </div>
+                <div className="op-div-text">{it.text}</div>
+              </div>
+            );
+          }
+
           if (it.type === 'call') {
             return (
               <div className="ch-call-pill" key={i}>
@@ -492,81 +510,104 @@ export default function Chat({ onMenu }: { onMenu: () => void }) {
           if (it.type === 'think') {
             return (
               <div className="op-msg her" key={i}>
-                <Head time={showTime ? it.time : undefined} />
-                <button
-                  className="op-think"
-                  onClick={() => {
-                    setThought(it.thought);
-                    setSheet('think');
-                  }}
-                  aria-label="思考"
-                >
-                  <span className="op-star">✦</span>
-                  Think {it.sec}s
-                  <ChevronIcon />
-                </button>
+                <div className="op-thinkbar">
+                  <button
+                    onClick={() => {
+                      setThought(it.thought);
+                      setSheet('think');
+                    }}
+                    aria-label="Thought Process"
+                  >
+                    <span className="op-chev">›</span>
+                    Thought Process
+                  </button>
+                  {showTime && it.time && <span className="op-thinktime">{it.time}</span>}
+                </div>
               </div>
             );
           }
 
           if (it.type === 'voice') {
+            const me = it.from === 'me';
             return (
-              <div className={it.from === 'me' ? 'op-msg me' : 'op-msg her'} key={i}>
-                {it.from === 'her' && <Head time={showTime ? it.time : undefined} />}
-                <VoiceView
-                  dur={it.dur}
-                  on={!!it.src && voiceOn === it.src}
-                  onPlay={() => playVoice(it.src)}
-                />
-                {it.from === 'me' && showTime && it.time && <div className="op-time">{it.time}</div>}
+              <div className={me ? 'op-msg me' : 'op-msg her'} key={i}>
+                <div className={me ? 'op-row me' : 'op-row'}>
+                  <span
+                    className="op-ava"
+                    style={{ backgroundImage: `url(${me ? ME : HER})` }}
+                  />
+                  <VoiceView
+                    dur={it.dur}
+                    on={!!it.src && voiceOn === it.src}
+                    onPlay={() => playVoice(it.src)}
+                  />
+                </div>
+                {showTime && it.time && (
+                  <div className={me ? 'op-time me' : 'op-time her'}>{it.time}</div>
+                )}
               </div>
             );
           }
 
           if (it.type === 'img') {
+            const me = it.from === 'me';
             return (
-              <div className={it.from === 'me' ? 'op-msg me' : 'op-msg her'} key={i}>
-                {it.from === 'her' && <Head time={showTime ? it.time : undefined} />}
-                <button
-                  className="op-img"
-                  style={{ backgroundImage: `url(${it.src})` }}
-                  onClick={() => setLightbox(it.src)}
-                  aria-label="看大图"
-                />
-                {it.from === 'me' && showTime && it.time && <div className="op-time">{it.time}</div>}
+              <div className={me ? 'op-msg me' : 'op-msg her'} key={i}>
+                <div className={me ? 'op-row me' : 'op-row'}>
+                  <span
+                    className="op-ava"
+                    style={{ backgroundImage: `url(${me ? ME : HER})` }}
+                  />
+                  <button
+                    className="op-img"
+                    style={{ backgroundImage: `url(${it.src})` }}
+                    onClick={() => setLightbox(it.src)}
+                    aria-label="看大图"
+                  />
+                </div>
+                {showTime && it.time && (
+                  <div className={me ? 'op-time me' : 'op-time her'}>{it.time}</div>
+                )}
               </div>
             );
           }
 
           if (it.type === 'card') {
+            const me = it.from === 'me';
             return (
-              <div className={it.from === 'me' ? 'op-msg me' : 'op-msg her'} key={i}>
-                {it.from === 'her' && <Head time={showTime ? it.time : undefined} />}
-                <CardView
-                  card={it.card}
-                  playing={playing}
-                  pos={pos}
-                  onToggle={() => setPlaying((p) => !p)}
-                />
-                {it.from === 'me' && showTime && it.time && <div className="op-time">{it.time}</div>}
+              <div className={me ? 'op-msg me' : 'op-msg her'} key={i}>
+                <div className={me ? 'op-row me' : 'op-row'}>
+                  <span
+                    className="op-ava"
+                    style={{ backgroundImage: `url(${me ? ME : HER})` }}
+                  />
+                  <CardView
+                    card={it.card}
+                    playing={playing}
+                    pos={pos}
+                    onToggle={() => setPlaying((p) => !p)}
+                  />
+                </div>
+                {showTime && it.time && (
+                  <div className={me ? 'op-time me' : 'op-time her'}>{it.time}</div>
+                )}
               </div>
             );
           }
 
+          const me = it.from === 'me';
           return (
-            <div className={it.from === 'me' ? 'op-msg me' : 'op-msg her'} key={i}>
-              {it.from === 'her' ? (
-                <>
-                  <Head time={showTime ? it.time : undefined} />
-                  <div className="op-text">{it.text}</div>
-                  {showUsage && it.meta && <div className="op-meta">{it.meta}</div>}
-                </>
-              ) : (
-                <>
-                  <div className="op-bubble">{it.text}</div>
-                  {showTime && it.time && <div className="op-time">{it.time}</div>}
-                </>
+            <div className={me ? 'op-msg me' : 'op-msg her'} key={i}>
+              <div className={me ? 'op-row me' : 'op-row'}>
+                <span className="op-ava" style={{ backgroundImage: `url(${me ? ME : HER})` }} />
+                <div className="op-bubble">
+                  <Rich text={it.text} />
+                </div>
+              </div>
+              {showTime && it.time && (
+                <div className={me ? 'op-time me' : 'op-time her'}>{it.time}</div>
               )}
+              {!me && showUsage && it.meta && <div className="op-meta">{it.meta}</div>}
             </div>
           );
         })}
