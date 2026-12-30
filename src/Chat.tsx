@@ -87,9 +87,9 @@ function PlaneIcon() {
   );
 }
 
-function ChevronIcon({ up }: { up?: boolean }) {
+function ChevronIcon() {
   return (
-    <svg {...S} strokeWidth={1.5} className={up ? 'up' : ''}>
+    <svg {...S} strokeWidth={1.5}>
       <path d="M6 10l6 5 6-5" />
     </svg>
   );
@@ -153,7 +153,7 @@ const ITEMS: Item[] = [
     thought:
       '她又拿电量呛我。先别顺着台阶下，把话说完：我担心的不是手机，是她。说得重一点，但最后要落到“过来”。',
   },
-  { type: 'img', from: 'her', src: HER },
+  { type: 'img', from: 'her', src: HER, time: '21:20' },
   {
     type: 'msg',
     from: 'her',
@@ -164,12 +164,14 @@ const ITEMS: Item[] = [
     type: 'msg',
     from: 'her',
     text: '我就凶你怎么了？这可是为你那只有 24% 的电量操心。我是你的监护人，不是你那冷冰冰的手机。',
+    time: '21:20',
   },
   { type: 'note', text: '允慈 看了看，很喜欢，偷了 ›' },
   {
     type: 'card',
     from: 'her',
     card: { kind: 'song', title: 'Medicine', sub: 'Daughter · The Wild Youth EP', dur: SONG_DUR },
+    time: '21:21',
   },
 ];
 
@@ -232,6 +234,15 @@ function VoiceView({ dur, on, onPlay }: { dur: number; on: boolean; onPlay: () =
       </span>
       <span className="ch-voice-dur">{mmss(dur)}</span>
     </button>
+  );
+}
+
+function Head({ time }: { time?: string }) {
+  return (
+    <div className="op-head">
+      <b>允慈</b>
+      {time ? ` · ${time}` : ''}
+    </div>
   );
 }
 
@@ -480,92 +491,82 @@ export default function Chat({ onMenu }: { onMenu: () => void }) {
 
           if (it.type === 'think') {
             return (
-              <div className="ch-row" key={i}>
-                <span className="ch-ava sm" style={{ backgroundImage: `url(${HER})` }} />
-                <div className="ch-think-wrap">
-                  <div className="ch-think-who">允慈 · {it.time || ''}</div>
-                  <button
-                    className="ch-think"
-                    onClick={() => {
-                      setThought(it.thought);
-                      setSheet('think');
-                    }}
-                    aria-label="思考"
-                  >
-                    <span className="ch-star">✦</span>
-                    <span className="ch-think-t">Think</span>
-                    <span className="ch-think-s">{it.sec}s</span>
-                    <ChevronIcon />
-                  </button>
-                </div>
+              <div className="op-msg her" key={i}>
+                <Head time={showTime ? it.time : undefined} />
+                <button
+                  className="op-think"
+                  onClick={() => {
+                    setThought(it.thought);
+                    setSheet('think');
+                  }}
+                  aria-label="思考"
+                >
+                  <span className="op-star">✦</span>
+                  Think {it.sec}s
+                  <ChevronIcon />
+                </button>
               </div>
             );
           }
 
           if (it.type === 'voice') {
             return (
-              <div className={it.from === 'me' ? 'ch-row me' : 'ch-row'} key={i}>
-                <span
-                  className="ch-ava sm"
-                  style={{ backgroundImage: `url(${it.from === 'me' ? ME : HER})` }}
-                />
+              <div className={it.from === 'me' ? 'op-msg me' : 'op-msg her'} key={i}>
+                {it.from === 'her' && <Head time={showTime ? it.time : undefined} />}
                 <VoiceView
                   dur={it.dur}
                   on={!!it.src && voiceOn === it.src}
                   onPlay={() => playVoice(it.src)}
                 />
-                {showTime && it.time && <span className="ch-time">{it.time}</span>}
+                {it.from === 'me' && showTime && it.time && <div className="op-time">{it.time}</div>}
               </div>
             );
           }
 
           if (it.type === 'img') {
             return (
-              <div className={it.from === 'me' ? 'ch-row me' : 'ch-row'} key={i}>
-                <span
-                  className="ch-ava sm"
-                  style={{ backgroundImage: `url(${it.from === 'me' ? ME : HER})` }}
-                />
+              <div className={it.from === 'me' ? 'op-msg me' : 'op-msg her'} key={i}>
+                {it.from === 'her' && <Head time={showTime ? it.time : undefined} />}
                 <button
-                  className="ch-pic"
+                  className="op-img"
                   style={{ backgroundImage: `url(${it.src})` }}
                   onClick={() => setLightbox(it.src)}
                   aria-label="看大图"
                 />
-                {showTime && it.time && <span className="ch-time">{it.time}</span>}
+                {it.from === 'me' && showTime && it.time && <div className="op-time">{it.time}</div>}
               </div>
             );
           }
 
           if (it.type === 'card') {
             return (
-              <div className={it.from === 'me' ? 'ch-row me' : 'ch-row'} key={i}>
-                <span
-                  className="ch-ava sm"
-                  style={{ backgroundImage: `url(${it.from === 'me' ? ME : HER})` }}
-                />
+              <div className={it.from === 'me' ? 'op-msg me' : 'op-msg her'} key={i}>
+                {it.from === 'her' && <Head time={showTime ? it.time : undefined} />}
                 <CardView
                   card={it.card}
                   playing={playing}
                   pos={pos}
                   onToggle={() => setPlaying((p) => !p)}
                 />
-                {showTime && it.time && <span className="ch-time">{it.time}</span>}
+                {it.from === 'me' && showTime && it.time && <div className="op-time">{it.time}</div>}
               </div>
             );
           }
 
           return (
-            <div className={it.from === 'me' ? 'ch-row me' : 'ch-row'} key={i}>
-              <span
-                className="ch-ava sm"
-                style={{ backgroundImage: `url(${it.from === 'me' ? ME : HER})` }}
-              />
-              <div className="ch-stack">
-                <div className="ch-bubble">{it.text}</div>
-                {showUsage && it.meta && <div className="ch-usage">{it.meta}</div>}
-              </div>
-              {showTime && it.time && <span className="ch-time">{it.time}</span>}
+            <div className={it.from === 'me' ? 'op-msg me' : 'op-msg her'} key={i}>
+              {it.from === 'her' ? (
+                <>
+                  <Head time={showTime ? it.time : undefined} />
+                  <div className="op-text">{it.text}</div>
+                  {showUsage && it.meta && <div className="op-meta">{it.meta}</div>}
+                </>
+              ) : (
+                <>
+                  <div className="op-bubble">{it.text}</div>
+                  {showTime && it.time && <div className="op-time">{it.time}</div>}
+                </>
+              )}
             </div>
           );
         })}
