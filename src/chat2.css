@@ -1,54 +1,62 @@
-/* ---------- 消息区（Operit 式） ---------- */
+/* ---------- 消息区（照草图） ---------- */
 
 .op-msg {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 6px;
   animation: msgIn 0.3s ease both;
 }
 
 .op-msg.her {
   align-items: flex-start;
-  max-width: 100%;
 }
 
 .op-msg.me {
   align-items: flex-end;
 }
 
-.op-head {
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  color: #a2a2a2;
+.op-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 100%;
 }
 
-.op-head b {
-  font-weight: 400;
-  font-family: 'Huiwen Mincho', 'Songti SC', serif;
-  font-size: 12px;
-  letter-spacing: 0.1em;
-  color: #6f6f6f;
+.op-row.me {
+  flex-direction: row-reverse;
 }
 
-.op-text {
-  font-size: 15px;
-  line-height: 1.8;
-  letter-spacing: 0.01em;
-  color: #1c1c1c;
-  word-break: break-word;
+.op-ava {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #e2e0dd center / cover no-repeat;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
 }
 
 .op-bubble {
-  max-width: 82%;
-  padding: 11px 15px;
-  border-radius: 18px;
-  background: rgba(0, 0, 0, 0.045);
+  max-width: 76%;
+  padding: 10px 14px;
+  border-radius: 16px;
   font-size: 15px;
   line-height: 1.72;
   letter-spacing: 0.01em;
   color: #1c1c1c;
   word-break: break-word;
+}
+
+.op-row:not(.me) .op-bubble {
+  background: #ffffff;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.07);
+}
+
+.op-row.me .op-bubble {
+  background: rgba(0, 0, 0, 0.045);
+}
+
+.op-act {
+  color: #b2b2b2;
 }
 
 .op-time {
@@ -58,45 +66,103 @@
   color: #bcbcbc;
 }
 
+.op-time.her {
+  padding-left: 38px;
+}
+
+.op-time.me {
+  padding-right: 38px;
+}
+
 .op-meta {
+  padding-left: 38px;
   font-size: 10px;
   letter-spacing: 0.02em;
   color: #c6c6c6;
 }
 
-.op-star {
-  font-size: 13px;
-  line-height: 1;
-  color: #8a8a8a;
-}
+/* Thought Process 行 */
 
-.op-think {
+.op-thinkbar {
   display: flex;
   align-items: center;
-  gap: 9px;
+  width: 100%;
+  padding: 0 2px;
+}
+
+.op-thinkbar button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   padding: 0;
   border: 0;
   background: none;
   font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  font-size: 15px;
-  letter-spacing: 0.06em;
+  font-size: 13px;
+  letter-spacing: 0.04em;
   color: #1c1c1c;
   cursor: pointer;
 }
 
-.op-think:active {
+.op-thinkbar button:active {
   opacity: 0.5;
 }
 
-.op-think svg {
-  width: 13px;
-  height: 13px;
+.op-chev {
+  font-size: 13px;
+  color: #8a8a8a;
+  line-height: 1;
+}
+
+.op-thinktime {
+  margin-left: auto;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: #bcbcbc;
+}
+
+/* 分隔线 */
+
+.op-div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 0;
+}
+
+.op-div-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.op-div-line i {
+  flex: 1;
+  height: 1px;
+  background: rgba(0, 0, 0, 0.1);
+}
+
+.op-div-star {
+  font-size: 11px;
+  line-height: 1;
   color: #8a8a8a;
 }
 
+.op-div-text {
+  font-family: 'Huiwen Mincho', 'Songti SC', serif;
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  color: #a2a2a2;
+}
+
+/* 图片 */
+
 .op-img {
-  width: 152px;
-  height: 152px;
+  width: 150px;
+  height: 150px;
   padding: 0;
   border: 0;
   border-radius: 16px;
