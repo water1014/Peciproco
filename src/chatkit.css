@@ -1,0 +1,386 @@
+/* ---------- 聊天页：功能按钮样式 ---------- */
+
+button.ch-ava {
+  display: block;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+}
+
+.ch-note {
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.ch-note:active {
+  transform: scale(0.97);
+}
+
+.ch-pic {
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+}
+
+.ch-pic:active {
+  transform: scale(0.97);
+}
+
+.ch-card-btn {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.05);
+  color: #4a4a4a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.ch-card-btn svg {
+  width: 13px;
+  height: 13px;
+}
+
+.ch-card-btn:active {
+  transform: scale(0.9);
+}
+
+/* 通话记录 */
+
+.ch-call-pill {
+  align-self: center;
+  padding: 5px 13px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.045);
+  font-size: 11px;
+  color: #8a8a8a;
+  letter-spacing: 0.04em;
+}
+
+/* 语音条 */
+
+.ch-voice {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 214px;
+  padding: 11px 14px;
+  border: 0;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.06);
+  color: #1c1c1c;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.ch-row.me .ch-voice {
+  background: rgba(255, 255, 255, 0.74);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.ch-voice.on {
+  background: #1c1c1c;
+  color: #ffffff;
+}
+
+.ch-voice-ic {
+  display: flex;
+}
+
+.ch-voice-ic svg {
+  width: 13px;
+  height: 13px;
+}
+
+.ch-voice-wave {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.ch-voice-wave i {
+  flex: 1;
+  max-width: 3px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: 0.4;
+}
+
+.ch-voice-dur {
+  flex: none;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  opacity: 0.65;
+}
+
+/* 底部菜单 */
+
+.ch-list {
+  display: flex;
+  flex-direction: column;
+  margin-top: 2px;
+}
+
+.ch-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 15px 2px;
+  border: 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  background: none;
+  font-family: inherit;
+  font-size: 14.5px;
+  color: #1c1c1c;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ch-item:last-child {
+  border-bottom: 0;
+}
+
+.ch-item:active {
+  opacity: 0.5;
+}
+
+.ch-sw {
+  font-size: 11.5px;
+  color: #9a9a9a;
+  letter-spacing: 0.04em;
+}
+
+/* 表情面板 */
+
+.ch-emojis {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.ch-emoji {
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.035);
+  font-size: 21px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.ch-emoji:active {
+  transform: scale(0.9);
+}
+
+/* 资料卡 */
+
+.ch-prof {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 2px;
+}
+
+.ch-prof-ava {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #e2e0dd center / cover no-repeat;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.ch-prof-name {
+  font-family: 'Huiwen Mincho', 'Songti SC', serif;
+  font-size: 18px;
+  color: #1c1c1c;
+}
+
+.ch-prof-sub {
+  margin-top: 3px;
+  font-size: 11px;
+  color: #9c9c9c;
+}
+
+/* 小纸条展开 */
+
+.ch-noteview {
+  margin-top: 10px;
+}
+
+.ch-noteview span {
+  display: block;
+  width: 100%;
+  height: 150px;
+  border-radius: 14px;
+  background: #e9e9e9 center / cover no-repeat;
+}
+
+/* 看大图 */
+
+.ch-lightbox {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 22px;
+  background: rgba(12, 12, 12, 0.92);
+  animation: chFade 0.18s ease;
+}
+
+.ch-lightbox span {
+  width: 100%;
+  height: 70%;
+  background: center / contain no-repeat;
+}
+
+@keyframes chFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* 通话层 */
+
+.ch-call {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #fbfbfa 0%, #efedeb 100%);
+}
+
+.ch-call-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 13px;
+}
+
+.ch-call-ava {
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  background: #e2e0dd center / cover no-repeat;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.16);
+}
+
+.ch-call-name {
+  font-family: 'Huiwen Mincho', 'Songti SC', serif;
+  font-size: 20px;
+  letter-spacing: 0.06em;
+  color: #1c1c1c;
+}
+
+.ch-call-t {
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  color: #8c8c8c;
+}
+
+.ch-call-hang {
+  margin-top: 20px;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #1c1c1c;
+  color: #ffffff;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.ch-call-hang:active {
+  transform: scale(0.92);
+}
+
+/* 录音栏 */
+
+.ch-recbar {
+  padding: 9px 14px;
+}
+
+.ch-recdot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #c0392b;
+  animation: chBlink 1s steps(2) infinite;
+}
+
+@keyframes chBlink {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.ch-rectext {
+  flex: 1;
+  padding-left: 8px;
+  font-size: 13px;
+  color: #1c1c1c;
+  letter-spacing: 0.04em;
+}
+
+.ch-recsend {
+  flex: none;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #1c1c1c;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.ch-recsend:active {
+  transform: scale(0.94);
+}
+
+/* 提示 */
+
+.ch-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 98px;
+  transform: translateX(-50%);
+  z-index: 25;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(28, 28, 28, 0.9);
+  color: #ffffff;
+  font-size: 12px;
+  animation: chFade 0.18s ease;
+}
+
+/* 大字号 */
+
+.chat.big .ch-bubble {
+  font-size: 16.5px;
+}
+
+.chat.big .ch-field {
+  font-size: 15px;
+}
