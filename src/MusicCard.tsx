@@ -109,6 +109,13 @@ export default function MusicCard() {
         <span className="mc-label">◎ PRIVATE TAPE / 001</span>
         <div className="mc-head-btns">
           <button
+            className={'mc-ic' + (liked ? ' on' : '')}
+            onClick={() => setLiked((v) => !v)}
+            aria-label="收藏"
+          >
+            <Svg d={IC.heart} w={15} />
+          </button>
+          <button
             className={'mc-ic' + (letter ? ' on' : '')}
             onClick={() => setLetter((v) => !v)}
             aria-label="未寄出的信"
@@ -194,14 +201,6 @@ export default function MusicCard() {
       </div>
 
       <div className="mc-ctrl">
-        <button
-          className={'mc-btn' + (liked ? ' on' : '')}
-          onClick={() => setLiked((v) => !v)}
-          aria-label="收藏"
-        >
-          <Svg d={IC.heart} w={18} />
-        </button>
-
         <button className="mc-btn" onClick={cycleMode} aria-label={MODES.find((m) => m.id === mode)!.label}>
           <Svg d={modeIcon} w={18} />
         </button>
