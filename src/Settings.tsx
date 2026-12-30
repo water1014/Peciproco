@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
+import SystemPage, { type SystemKind } from './SystemPages';
 import './settings.css';
 
-type Card = { en: string; zh: string };
+type Card = { en: string; zh: string; page?: SystemKind };
 
 type Group = {
   name: string;
@@ -57,9 +58,9 @@ const GROUPS: Group[] = [
     r0: 2.5,
     tape: 3,
     items: [
-      { en: 'PERMISSIONS', zh: '权限与工具' },
-      { en: 'CONNECTIONS', zh: 'MCP 连接' },
-      { en: 'MODELS', zh: '模型供应商' },
+      { en: 'OBSERVATORY', zh: '观测坞', page: 'obs' },
+      { en: 'CONNECTIONS', zh: 'MCP 连接', page: 'mcp' },
+      { en: 'MODELS', zh: '模型供应商', page: 'models' },
     ],
   },
 ];
@@ -140,6 +141,7 @@ function Album() {
 export default function Settings({ onMenu }: { onMenu: () => void }) {
   const [open, setOpen] = useState(-1);
   const [sel, setSel] = useState<string | null>(null);
+  const [page, setPage] = useState<SystemKind | null>(null);
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLDivElement>(null);
 
@@ -215,6 +217,10 @@ export default function Settings({ onMenu }: { onMenu: () => void }) {
                   }
                   onClick={(e) => {
                     e.stopPropagation();
+                    if (it.page) {
+                      setPage(it.page);
+                      return;
+                    }
                     if (open === gi) setSel(sel === `${gi}-${i}` ? null : `${gi}-${i}`);
                     else {
                       setOpen(gi);
@@ -230,6 +236,8 @@ export default function Settings({ onMenu }: { onMenu: () => void }) {
           ))}
         </div>
       </div>
+
+      {page && <SystemPage kind={page} onClose={() => setPage(null)} />}
     </div>
   );
 }
