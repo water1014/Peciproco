@@ -1,10 +1,12 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import './chat.css';
 
 const HER = 'img/1798395065813.png';
 const ME = 'img/1798395153516.png';
 const ART = 'img/1798394945563.png';
 const SHOT = 'img/1798395072290.png';
+
+const SONG_DUR = 259;
 
 const S = {
   viewBox: '0 0 24 24',
@@ -90,18 +92,45 @@ function ChevronIcon() {
   );
 }
 
-type Card =
-  | { kind: 'html'; title: string; sub: string }
-  | { kind: 'doc'; title: string; sub: string }
-  | { kind: 'song'; title: string; sub: string; cur: string; total: string; pct: number };
+function PlayIcon() {
+  return (
+    <svg {...S} strokeWidth={1.6}>
+      <path d="M8 5.4l10 6.6-10 6.6z" />
+    </svg>
+  );
+}
+
+function PauseIcon() {
+  return (
+    <svg {...S} strokeWidth={1.8}>
+      <path d="M9.5 5.6v12.8M14.5 5.6v12.8" />
+    </svg>
+  );
+}
+
+const mmss = (s: number) => {
+  const n = Math.max(0, Math.floor(s));
+  return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
+};
+
+const hhmm = () => {
+  const d = new Date();
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+};
+
+type Card = { kind: 'song'; title: string; sub: string; dur: number };
 
 type Item =
   | { type: 'day'; label: string }
   | { type: 'msg'; from: 'her' | 'me'; text: string; time?: string; meta?: string }
   | { type: 'img'; from: 'her' | 'me'; src: string; time?: string }
+  | { type: 'voice'; from: 'her' | 'me'; dur: number; src?: string; time?: string }
   | { type: 'think'; label: string; thought: string }
   | { type: 'note'; text: string }
+  | { type: 'call'; dur: number }
   | { type: 'card'; from: 'her' | 'me'; card: Card; time?: string };
+
+type Sheet = 'think' | 'profile' | 'more' | 'setting' | 'clip' | 'emoji' | 'note' | null;
 
 const ITEMS: Item[] = [
   {
@@ -136,79 +165,280 @@ const ITEMS: Item[] = [
   {
     type: 'card',
     from: 'her',
-    card: {
-      kind: 'song',
-      title: 'Medicine',
-      sub: 'Daughter · The Wild Youth EP',
-      cur: '0:04',
-      total: '4:19',
-      pct: 4,
-    },
+    card: { kind: 'song', title: 'Medicine', sub: 'Daughter · The Wild Youth EP', dur: SONG_DUR },
   },
 ];
 
 const THOUGHT_FALLBACK = '她在问聊天页的事。先不急着表态，看她还想说什么。';
 
-function CardView({ card }: { card: Card }) {
-  if (card.kind === 'song') {
-    return (
-      <div className="ch-card ch-song">
-        <div className="ch-card-row">
-          <span className="ch-art" style={{ backgroundImage: `url(${ART})` }} />
-          <span className="ch-card-text">
-            <span className="ch-card-name">{card.title}</span>
-            <span className="ch-card-meta">{card.sub}</span>
-          </span>
-          <span className="ch-card-btn">▮▮</span>
-        </div>
-        <div className="ch-song-bar">
-          <span className="ch-card-meta">{card.cur}</span>
-          <span className="ch-line">
-            <i style={{ width: `${card.pct}%` }} />
-          </span>
-          <span className="ch-card-meta">{card.total}</span>
-        </div>
-      </div>
-    );
-  }
+const EMOJIS = [
+  '😌', '😑', '🥲', '🙂', '😶', '😮‍💨',
+  '🫠', '😴', '🥺', '😤', '😩', '😭',
+  '🤍', '🖤', '✨', '🌙', '🕯', '🫧',
+  '♪', '☕️', '🍜', '🌧', '🐈', '💤',
+];
+
+function CardView({
+  card,
+  playing,
+  pos,
+  onToggle,
+}: {
+  card: Card;
+  playing: boolean;
+  pos: number;
+  onToggle: () => void;
+}) {
+  const cur = Math.min(pos, card.dur);
+  const pct = Math.min(100, (cur / card.dur) * 100);
   return (
-    <div className="ch-card">
-      <span className="ch-card-text">
-        <span className="ch-card-name">{card.title}</span>
-        <span className="ch-card-meta">{card.sub}</span>
-      </span>
+    <div className="ch-card ch-song">
+      <div className="ch-card-row">
+        <span className="ch-art" style={{ backgroundImage: `url(${ART})` }} />
+        <span className="ch-card-text">
+          <span className="ch-card-name">{card.title}</span>
+          <span className="ch-card-meta">{card.sub}</span>
+        </span>
+        <button className="ch-card-btn" onClick={onToggle} aria-label={playing ? '暂停' : '播放'}>
+          {playing ? <PauseIcon /> : <PlayIcon />}
+        </button>
+      </div>
+      <div className="ch-song-bar">
+        <span className="ch-card-meta">{mmss(cur)}</span>
+        <span className="ch-line">
+          <i style={{ width: `${pct}%` }} />
+        </span>
+        <span className="ch-card-meta">{mmss(card.dur)}</span>
+      </div>
     </div>
   );
 }
 
+function VoiceView({
+  dur,
+  on,
+  onPlay,
+}: {
+  dur: number;
+  on: boolean;
+  onPlay: () => void;
+}) {
+  return (
+    <button
+      className={on ? 'ch-voice on' : 'ch-voice'}
+      onClick={onPlay}
+      aria-label="语音"
+      style={{ width: `${Math.min(214, 92 + dur * 5)}px` }}
+    >
+      <span className="ch-voice-ic">{on ? <PauseIcon /> : <PlayIcon />}</span>
+      <span className="ch-voice-wave">
+        {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => (
+          <i key={i} style={{ height: `${6 + ((i * 7 + dur * 3) % 13)}px` }} />
+        ))}
+      </span>
+      <span className="ch-voice-dur">{mmss(dur)}</span>
+    </button>
+  );
+}
+
 export default function Chat({ onMenu }: { onMenu: () => void }) {
-  const [thought, setThought] = useState<string | null>(null);
   const [items, setItems] = useState<Item[]>(ITEMS);
   const [text, setText] = useState('');
-  const body = useRef<HTMLDivElement>(null);
+  const [sheet, setSheet] = useState<Sheet>(null);
+  const [thought, setThought] = useState('');
+  const [toast, setToast] = useState('');
+  const [lightbox, setLightbox] = useState<string | null>(null);
 
-  const send = () => {
-    const v = text.trim();
-    if (!v) return;
-    setItems((list) => [...list, { type: 'msg', from: 'me', text: v }]);
-    setText('');
+  const [playing, setPlaying] = useState(false);
+  const [pos, setPos] = useState(4);
+
+  const [calling, setCalling] = useState(false);
+  const [callSec, setCallSec] = useState<number | null>(null);
+
+  const [recSec, setRecSec] = useState<number | null>(null);
+
+  const [showTime, setShowTime] = useState(true);
+  const [showUsage, setShowUsage] = useState(true);
+  const [bigText, setBigText] = useState(false);
+
+  const [voiceOn, setVoiceOn] = useState<string | null>(null);
+
+  const body = useRef<HTMLDivElement>(null);
+  const albumRef = useRef<HTMLInputElement>(null);
+  const camRef = useRef<HTMLInputElement>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const recRef = useRef<MediaRecorder | null>(null);
+  const chunks = useRef<Blob[]>([]);
+  const recAt = useRef(0);
+  const toastTimer = useRef<number | null>(null);
+
+  const flash = (m: string) => {
+    setToast(m);
+    if (toastTimer.current) window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToast(''), 1800);
+  };
+
+  const scrollDown = () =>
     requestAnimationFrame(() => {
       const el = body.current;
       if (el) el.scrollTop = el.scrollHeight;
     });
+
+  const push = (it: Item) => {
+    setItems((l) => [...l, it]);
+    scrollDown();
+  };
+
+  const send = () => {
+    const v = text.trim();
+    if (!v) return;
+    setText('');
+    push({ type: 'msg', from: 'me', text: v, time: hhmm() });
+  };
+
+  const readFile = (f: File | undefined) => {
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      if (typeof r.result === 'string') push({ type: 'img', from: 'me', src: r.result, time: hhmm() });
+    };
+    r.readAsDataURL(f);
+  };
+
+  /* 歌曲卡片进度 */
+  useEffect(() => {
+    if (!playing) return;
+    const t = window.setInterval(() => setPos((p) => p + 1), 1000);
+    return () => window.clearInterval(t);
+  }, [playing]);
+
+  useEffect(() => {
+    if (pos >= SONG_DUR) {
+      setPlaying(false);
+      setPos(0);
+    }
+  }, [pos]);
+
+  /* 通话 */
+  useEffect(() => {
+    if (!calling) return;
+    const t = window.setTimeout(() => {
+      setCalling(false);
+      setCallSec(0);
+    }, 2200);
+    return () => window.clearTimeout(t);
+  }, [calling]);
+
+  const inCall = callSec !== null;
+  useEffect(() => {
+    if (!inCall) return;
+    const t = window.setInterval(() => setCallSec((s) => (s === null ? null : s + 1)), 1000);
+    return () => window.clearInterval(t);
+  }, [inCall]);
+
+  const hangUp = () => {
+    if (calling) {
+      setCalling(false);
+      return;
+    }
+    const d = callSec ?? 0;
+    setCallSec(null);
+    if (d > 0) push({ type: 'call', dur: d });
+  };
+
+  /* 录音 */
+  const recording = recSec !== null;
+  useEffect(() => {
+    if (!recording) return;
+    const t = window.setInterval(() => setRecSec((s) => (s === null ? null : s + 1)), 1000);
+    return () => window.clearInterval(t);
+  }, [recording]);
+
+  const toggleRec = async () => {
+    if (recording) {
+      recRef.current?.stop();
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mr = new MediaRecorder(stream);
+      chunks.current = [];
+      mr.ondataavailable = (e) => {
+        if (e.data && e.data.size) chunks.current.push(e.data);
+      };
+      mr.onstop = () => {
+        const dur = Math.max(1, Math.round((Date.now() - recAt.current) / 1000));
+        const blob = new Blob(chunks.current, { type: mr.mimeType || 'audio/webm' });
+        const src = blob.size > 0 ? URL.createObjectURL(blob) : undefined;
+        stream.getTracks().forEach((t) => t.stop());
+        setRecSec(null);
+        push({ type: 'voice', from: 'me', dur, src, time: hhmm() });
+      };
+      recRef.current = mr;
+      recAt.current = Date.now();
+      mr.start();
+      setRecSec(0);
+      setSheet(null);
+    } catch {
+      flash('麦克风没打开');
+    }
+  };
+
+  const playVoice = (src?: string) => {
+    if (!src) {
+      flash('这条语音没录到声音');
+      return;
+    }
+    const a = audioRef.current || (audioRef.current = new Audio());
+    a.onended = () => setVoiceOn(null);
+    if (voiceOn === src) {
+      a.pause();
+      setVoiceOn(null);
+      return;
+    }
+    a.src = src;
+    a.play()
+      .then(() => setVoiceOn(src))
+      .catch(() => flash('播不出来'));
+  };
+
+  const copyAll = () => {
+    const lines = items
+      .map((it) => {
+        if (it.type === 'msg') return `${it.from === 'me' ? '我' : '允慈'}：${it.text}`;
+        if (it.type === 'img') return '[图片]';
+        if (it.type === 'voice') return `[语音 ${mmss(it.dur)}]`;
+        if (it.type === 'call') return `[通话 ${mmss(it.dur)}]`;
+        if (it.type === 'note') return `· ${it.text}`;
+        if (it.type === 'card') return `[歌曲] ${it.card.title} — ${it.card.sub}`;
+        return '';
+      })
+      .filter(Boolean)
+      .join('\n');
+    const p = navigator.clipboard && navigator.clipboard.writeText(lines);
+    if (p && typeof p.then === 'function') {
+      p.then(() => flash('已复制')).catch(() => flash('复制不了'));
+    } else {
+      flash('复制不了');
+    }
   };
 
   return (
-    <div className="chat">
+    <div className={bigText ? 'chat big' : 'chat'}>
       <header className="ch-head">
         <button className="ch-square" onClick={onMenu} aria-label="侧栏">
           <MenuIcon />
         </button>
 
         <div className="ch-who">
-          <span className="ch-ava" style={{ backgroundImage: `url(${HER})` }}>
+          <button
+            className="ch-ava"
+            style={{ backgroundImage: `url(${HER})` }}
+            onClick={() => setSheet('profile')}
+            aria-label="资料"
+          >
             <i />
-          </span>
+          </button>
           <div className="ch-id">
             <div className="ch-name">允慈</div>
             <div className="ch-mood">● 想把手里的手机抢过来</div>
@@ -216,13 +446,13 @@ export default function Chat({ onMenu }: { onMenu: () => void }) {
         </div>
 
         <div className="ch-tools">
-          <button className="ch-round" aria-label="通话">
+          <button className="ch-round" aria-label="通话" onClick={() => setCalling(true)}>
             <PhoneIcon />
           </button>
-          <button className="ch-round" aria-label="设置">
+          <button className="ch-round" aria-label="聊天设置" onClick={() => setSheet('setting')}>
             <WrenchIcon />
           </button>
-          <button className="ch-round" aria-label="更多">
+          <button className="ch-round" aria-label="更多" onClick={() => setSheet('more')}>
             <DotsIcon />
           </button>
         </div>
@@ -238,21 +468,53 @@ export default function Chat({ onMenu }: { onMenu: () => void }) {
             );
           }
 
+          if (it.type === 'call') {
+            return (
+              <div className="ch-call-pill" key={i}>
+                通话结束 · {mmss(it.dur)}
+              </div>
+            );
+          }
+
           if (it.type === 'note') {
             return (
-              <div className="ch-note" key={i}>
+              <button className="ch-note" key={i} onClick={() => setSheet('note')}>
                 {it.text}
-              </div>
+              </button>
             );
           }
 
           if (it.type === 'think') {
             return (
-              <button className="ch-think" key={i} onClick={() => setThought(it.thought || THOUGHT_FALLBACK)}>
+              <button
+                className="ch-think"
+                key={i}
+                onClick={() => {
+                  setThought(it.thought || THOUGHT_FALLBACK);
+                  setSheet('think');
+                }}
+              >
                 <i />
                 {it.label}
                 <ChevronIcon />
               </button>
+            );
+          }
+
+          if (it.type === 'voice') {
+            return (
+              <div className={it.from === 'me' ? 'ch-row me' : 'ch-row'} key={i}>
+                <span
+                  className="ch-ava sm"
+                  style={{ backgroundImage: `url(${it.from === 'me' ? ME : HER})` }}
+                />
+                <VoiceView
+                  dur={it.dur}
+                  on={!!it.src && voiceOn === it.src}
+                  onPlay={() => playVoice(it.src)}
+                />
+                {showTime && it.time && <span className="ch-time">{it.time}</span>}
+              </div>
             );
           }
 
@@ -263,11 +525,13 @@ export default function Chat({ onMenu }: { onMenu: () => void }) {
                   className="ch-ava sm"
                   style={{ backgroundImage: `url(${it.from === 'me' ? ME : HER})` }}
                 />
-                <span
+                <button
                   className="ch-pic"
                   style={{ backgroundImage: `url(${it.src})` }}
+                  onClick={() => setLightbox(it.src)}
+                  aria-label="看大图"
                 />
-                {it.time && <span className="ch-time">{it.time}</span>}
+                {showTime && it.time && <span className="ch-time">{it.time}</span>}
               </div>
             );
           }
@@ -279,8 +543,13 @@ export default function Chat({ onMenu }: { onMenu: () => void }) {
                   className="ch-ava sm"
                   style={{ backgroundImage: `url(${it.from === 'me' ? ME : HER})` }}
                 />
-                <CardView card={it.card} />
-                {it.time && <span className="ch-time">{it.time}</span>}
+                <CardView
+                  card={it.card}
+                  playing={playing}
+                  pos={pos}
+                  onToggle={() => setPlaying((p) => !p)}
+                />
+                {showTime && it.time && <span className="ch-time">{it.time}</span>}
               </div>
             );
           }
@@ -293,50 +562,228 @@ export default function Chat({ onMenu }: { onMenu: () => void }) {
               />
               <div className="ch-stack">
                 <div className="ch-bubble">{it.text}</div>
-                {it.meta && <div className="ch-usage">{it.meta}</div>}
+                {showUsage && it.meta && <div className="ch-usage">{it.meta}</div>}
               </div>
-              {it.time && <span className="ch-time">{it.time}</span>}
+              {showTime && it.time && <span className="ch-time">{it.time}</span>}
             </div>
           );
         })}
       </div>
 
       <div className="ch-compose">
-        <div className="ch-bar">
-          <button className="ch-clip" aria-label="附件">
-            <ClipIcon />
-          </button>
-          <input
-            className="ch-field"
-            placeholder="跟我说点什么吧…"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') send();
-            }}
-          />
-          <button className="ch-in-btn" aria-label="表情">
-            <EmojiIcon />
-          </button>
-          <button className="ch-in-btn" aria-label="语音">
-            <MicIcon />
-          </button>
-          <button className="ch-send" onClick={send} aria-label="发送">
-            <PlaneIcon />
-          </button>
-        </div>
+        {recording ? (
+          <div className="ch-bar ch-recbar">
+            <span className="ch-recdot" />
+            <span className="ch-rectext">录音中 {mmss(recSec ?? 0)}</span>
+            <button className="ch-recsend" onClick={toggleRec}>
+              发送
+            </button>
+          </div>
+        ) : (
+          <div className="ch-bar">
+            <button className="ch-clip" aria-label="附件" onClick={() => setSheet('clip')}>
+              <ClipIcon />
+            </button>
+            <input
+              className="ch-field"
+              placeholder="跟我说点什么吧…"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') send();
+              }}
+            />
+            <button className="ch-in-btn" aria-label="表情" onClick={() => setSheet('emoji')}>
+              <EmojiIcon />
+            </button>
+            <button className="ch-in-btn" aria-label="语音" onClick={toggleRec}>
+              <MicIcon />
+            </button>
+            <button className="ch-send" onClick={send} aria-label="发送">
+              <PlaneIcon />
+            </button>
+          </div>
+        )}
       </div>
 
-      {thought !== null && (
+      <input
+        ref={albumRef}
+        type="file"
+        accept="image/*"
+        hidden
+        onChange={(e) => {
+          readFile(e.target.files && e.target.files[0]);
+          e.currentTarget.value = '';
+        }}
+      />
+      <input
+        ref={camRef}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        hidden
+        onChange={(e) => {
+          readFile(e.target.files && e.target.files[0]);
+          e.currentTarget.value = '';
+        }}
+      />
+
+      {sheet && (
         <>
-          <div className="ch-sheet-scrim" onClick={() => setThought(null)} />
-          <section className="ch-sheet">
+          <div className="ch-sheet-scrim" onClick={() => setSheet(null)} />
+          <div className="ch-sheet">
             <div className="ch-sheet-handle" />
-            <div className="ch-sheet-title">Thought process</div>
-            <p className="ch-sheet-text">{thought}</p>
-          </section>
+
+            {sheet === 'think' && (
+              <>
+                <div className="ch-sheet-title">允慈</div>
+                <div className="ch-sheet-text">{thought || THOUGHT_FALLBACK}</div>
+              </>
+            )}
+
+            {sheet === 'profile' && (
+              <>
+                <div className="ch-prof">
+                  <span className="ch-prof-ava" style={{ backgroundImage: `url(${HER})` }} />
+                  <div>
+                    <div className="ch-prof-name">允慈</div>
+                    <div className="ch-prof-sub">在一起第 7 天 · 自 2026.12.24</div>
+                  </div>
+                </div>
+                <div className="ch-sheet-text">● 想把手里的手机抢过来</div>
+                <div className="ch-sheet-text">不回消息的时候，多半是盯着屏幕等你先开口。</div>
+              </>
+            )}
+
+            {sheet === 'more' && (
+              <div className="ch-list">
+                <button className="ch-item" onClick={copyAll}>
+                  复制全部对话
+                </button>
+                <button
+                  className="ch-item"
+                  onClick={() => {
+                    setItems([]);
+                    setSheet(null);
+                    flash('清空了');
+                  }}
+                >
+                  清空对话
+                </button>
+                <button
+                  className="ch-item"
+                  onClick={() => {
+                    setItems(ITEMS);
+                    setSheet(null);
+                    flash('已恢复');
+                  }}
+                >
+                  恢复示例对话
+                </button>
+              </div>
+            )}
+
+            {sheet === 'setting' && (
+              <div className="ch-list">
+                <button className="ch-item" onClick={() => setShowTime((v) => !v)}>
+                  显示时间<span className="ch-sw">{showTime ? '开' : '关'}</span>
+                </button>
+                <button className="ch-item" onClick={() => setShowUsage((v) => !v)}>
+                  显示用量<span className="ch-sw">{showUsage ? '开' : '关'}</span>
+                </button>
+                <button className="ch-item" onClick={() => setBigText((v) => !v)}>
+                  气泡字号<span className="ch-sw">{bigText ? '大' : '标准'}</span>
+                </button>
+              </div>
+            )}
+
+            {sheet === 'clip' && (
+              <div className="ch-list">
+                <button
+                  className="ch-item"
+                  onClick={() => {
+                    setSheet(null);
+                    albumRef.current && albumRef.current.click();
+                  }}
+                >
+                  从相册选一张
+                </button>
+                <button
+                  className="ch-item"
+                  onClick={() => {
+                    setSheet(null);
+                    camRef.current && camRef.current.click();
+                  }}
+                >
+                  拍一张
+                </button>
+                <button
+                  className="ch-item"
+                  onClick={() => {
+                    setSheet(null);
+                    push({
+                      type: 'card',
+                      from: 'me',
+                      card: { kind: 'song', title: 'Still raining.', sub: '特别的人', dur: 221 },
+                      time: hhmm(),
+                    });
+                  }}
+                >
+                  发一张歌曲卡片
+                </button>
+              </div>
+            )}
+
+            {sheet === 'emoji' && (
+              <div className="ch-emojis">
+                {EMOJIS.map((e) => (
+                  <button
+                    className="ch-emoji"
+                    key={e}
+                    onClick={() => {
+                      setText((t) => t + e);
+                      setSheet(null);
+                    }}
+                  >
+                    {e}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {sheet === 'note' && (
+              <>
+                <div className="ch-sheet-title">偷走的</div>
+                <div className="ch-noteview">
+                  <span style={{ backgroundImage: `url(${SHOT})` }} />
+                </div>
+                <div className="ch-sheet-text">允慈 看了看，很喜欢，偷了。</div>
+              </>
+            )}
+          </div>
         </>
       )}
+
+      {lightbox && (
+        <div className="ch-lightbox" onClick={() => setLightbox(null)}>
+          <span style={{ backgroundImage: `url(${lightbox})` }} />
+        </div>
+      )}
+
+      {(calling || inCall) && (
+        <div className="ch-call">
+          <div className="ch-call-inner">
+            <span className="ch-call-ava" style={{ backgroundImage: `url(${HER})` }} />
+            <div className="ch-call-name">允慈</div>
+            <div className="ch-call-t">{calling ? '正在呼叫…' : mmss(callSec ?? 0)}</div>
+            <button className="ch-call-hang" onClick={hangUp} aria-label="挂断">
+              ✕
+            </button>
+          </div>
+        </div>
+      )}
+
+      {toast && <div className="ch-toast">{toast}</div>}
     </div>
   );
 }
