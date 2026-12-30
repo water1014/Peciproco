@@ -39,6 +39,20 @@ jobs:
           curl -fsSL "https://raw.githubusercontent.com/bosswnx/huiwenmincho-improved/40b9dbb9bfa51bc4979b62d0dcd3bc064c5ea049/%E5%8C%AF%E6%96%87%E6%98%8E%E6%9C%9D%E9%AB%94.ttf" -o public/fonts/HuiwenMincho.ttf || true
           ls -l public/fonts
 
+      - name: Fetch memory book (blue-imago)
+        run: |
+          mkdir -p public/memory
+          curl -fsSL "https://github.com/Vuslat-Y/blue-imago/archive/refs/heads/main.zip" -o /tmp/bi.zip || true
+          if [ -s /tmp/bi.zip ]; then
+            unzip -q /tmp/bi.zip -d /tmp/bi
+            cp -r /tmp/bi/blue-imago-main/. public/memory/
+            rm -f public/memory/preview.png
+            ls public/memory
+            ls public/memory/assets | head -30
+          else
+            echo "blue-imago 拉取失败，记忆页会是空的"
+          fi
+
       - name: Build web (capacitor mode)
         run: npx vite build --mode capacitor
 
