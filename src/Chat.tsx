@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import './chat.css';
+import './chat2.css';
 
 const HER = 'img/1798395065813.png';
 const ME = 'img/1798395153516.png';
@@ -19,7 +20,7 @@ const S = {
 
 function MenuIcon() {
   return (
-    <svg {...S} strokeWidth={1.9}>
+    <svg {...S} strokeWidth={1.8}>
       <path d="M4 7h16M4 12h16M4 17h16" />
     </svg>
   );
@@ -27,24 +28,26 @@ function MenuIcon() {
 
 function PhoneIcon() {
   return (
-    <svg {...S}>
-      <path d="M6.2 4.6h2.6l1.1 3.1-1.7 1.2a11 11 0 0 0 4.9 4.9l1.2-1.7 3.1 1.1v2.6c0 .6-.5 1.1-1.1 1.1A12.9 12.9 0 0 1 5.1 5.7c0-.6.5-1.1 1.1-1.1z" />
+    <svg {...S} strokeWidth={1.5}>
+      <path d="M21.5 16.9v2.6a1.8 1.8 0 0 1-2 1.8 17.6 17.6 0 0 1-7.7-2.7 17.3 17.3 0 0 1-5.3-5.3A17.6 17.6 0 0 1 3.8 5.6a1.8 1.8 0 0 1 1.8-2h2.6a1.8 1.8 0 0 1 1.8 1.5c.1.9.3 1.7.6 2.5a1.8 1.8 0 0 1-.4 1.9L9 10.7a14 14 0 0 0 5.3 5.3l1.2-1.2a1.8 1.8 0 0 1 1.9-.4c.8.3 1.6.5 2.5.6a1.8 1.8 0 0 1 1.6 1.9z" />
     </svg>
   );
 }
 
 function WrenchIcon() {
   return (
-    <svg {...S}>
-      <path d="M14.6 4.4a4.2 4.2 0 0 0 4.9 6.2l-8 8a2.3 2.3 0 0 1-3.3-3.3l8-8a4.2 4.2 0 0 0-1.6-2.9z" />
+    <svg {...S} strokeWidth={1.5}>
+      <path d="M14.6 6.4a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.7-3.7a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z" />
     </svg>
   );
 }
 
 function DotsIcon() {
   return (
-    <svg {...S}>
-      <path d="M5.6 12h.01M12 12h.01M18.4 12h.01" strokeWidth="2.5" />
+    <svg viewBox="0 0 24 24" fill="currentColor">
+      <circle cx="5.2" cy="12" r="1.5" />
+      <circle cx="12" cy="12" r="1.5" />
+      <circle cx="18.8" cy="12" r="1.5" />
     </svg>
   );
 }
@@ -84,9 +87,9 @@ function PlaneIcon() {
   );
 }
 
-function ChevronIcon() {
+function ChevronIcon({ up }: { up?: boolean }) {
   return (
-    <svg {...S} strokeWidth={1.6}>
+    <svg {...S} strokeWidth={1.5} className={up ? 'up' : ''}>
       <path d="M6 10l6 5 6-5" />
     </svg>
   );
@@ -125,12 +128,12 @@ type Item =
   | { type: 'msg'; from: 'her' | 'me'; text: string; time?: string; meta?: string }
   | { type: 'img'; from: 'her' | 'me'; src: string; time?: string }
   | { type: 'voice'; from: 'her' | 'me'; dur: number; src?: string; time?: string }
-  | { type: 'think'; label: string; thought: string }
+  | { type: 'think'; sec: number; thought: string }
   | { type: 'note'; text: string }
   | { type: 'call'; dur: number }
   | { type: 'card'; from: 'her' | 'me'; card: Card; time?: string };
 
-type Sheet = 'think' | 'profile' | 'more' | 'setting' | 'clip' | 'emoji' | 'note' | null;
+type Sheet = 'profile' | 'more' | 'setting' | 'clip' | 'emoji' | 'note' | null;
 
 const ITEMS: Item[] = [
   {
@@ -145,7 +148,7 @@ const ITEMS: Item[] = [
   { type: 'img', from: 'me', src: SHOT, time: '21:20' },
   {
     type: 'think',
-    label: '允慈 想了 17 秒',
+    sec: 17,
     thought:
       '她又拿电量呛我。先别顺着台阶下，把话说完：我担心的不是手机，是她。说得重一点，但最后要落到“过来”。',
   },
@@ -168,8 +171,6 @@ const ITEMS: Item[] = [
     card: { kind: 'song', title: 'Medicine', sub: 'Daughter · The Wild Youth EP', dur: SONG_DUR },
   },
 ];
-
-const THOUGHT_FALLBACK = '她在问聊天页的事。先不急着表态，看她还想说什么。';
 
 const EMOJIS = [
   '😌', '😑', '🥲', '🙂', '😶', '😮‍💨',
@@ -214,15 +215,7 @@ function CardView({
   );
 }
 
-function VoiceView({
-  dur,
-  on,
-  onPlay,
-}: {
-  dur: number;
-  on: boolean;
-  onPlay: () => void;
-}) {
+function VoiceView({ dur, on, onPlay }: { dur: number; on: boolean; onPlay: () => void }) {
   return (
     <button
       className={on ? 'ch-voice on' : 'ch-voice'}
@@ -245,7 +238,7 @@ export default function Chat({ onMenu }: { onMenu: () => void }) {
   const [items, setItems] = useState<Item[]>(ITEMS);
   const [text, setText] = useState('');
   const [sheet, setSheet] = useState<Sheet>(null);
-  const [thought, setThought] = useState('');
+  const [openThink, setOpenThink] = useState<number | null>(null);
   const [toast, setToast] = useState('');
   const [lightbox, setLightbox] = useState<string | null>(null);
 
@@ -485,19 +478,21 @@ export default function Chat({ onMenu }: { onMenu: () => void }) {
           }
 
           if (it.type === 'think') {
+            const isOpen = openThink === i;
             return (
-              <button
-                className="ch-think"
-                key={i}
-                onClick={() => {
-                  setThought(it.thought || THOUGHT_FALLBACK);
-                  setSheet('think');
-                }}
-              >
-                <i />
-                {it.label}
-                <ChevronIcon />
-              </button>
+              <div className="ch-think-wrap" key={i}>
+                <button
+                  className="ch-think"
+                  onClick={() => setOpenThink(isOpen ? null : i)}
+                  aria-label="思考"
+                >
+                  <span className="ch-star">✦</span>
+                  <span className="ch-think-t">Think</span>
+                  <span className="ch-think-s">{it.sec}s</span>
+                  <ChevronIcon up={isOpen} />
+                </button>
+                {isOpen && <div className="ch-thought">{it.thought}</div>}
+              </div>
             );
           }
 
@@ -633,13 +628,6 @@ export default function Chat({ onMenu }: { onMenu: () => void }) {
           <div className="ch-sheet-scrim" onClick={() => setSheet(null)} />
           <div className="ch-sheet">
             <div className="ch-sheet-handle" />
-
-            {sheet === 'think' && (
-              <>
-                <div className="ch-sheet-title">允慈</div>
-                <div className="ch-sheet-text">{thought || THOUGHT_FALLBACK}</div>
-              </>
-            )}
 
             {sheet === 'profile' && (
               <>
