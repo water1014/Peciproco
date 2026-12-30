@@ -44,6 +44,7 @@
   letter-spacing: 0.01em;
   color: #1c1c1c;
   word-break: break-word;
+  white-space: pre-wrap;
 }
 
 .op-row:not(.me) .op-bubble {
@@ -81,45 +82,42 @@
   color: #c6c6c6;
 }
 
-/* Thought Process 行 */
+/* ✦ Thinking：小、淡、可展开 */
 
-.op-thinkbar {
-  display: flex;
-  align-items: center;
-  width: 100%;
-  padding: 0 2px;
-}
-
-.op-thinkbar button {
-  display: flex;
+.op-think {
+  display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 0;
+  padding: 1px 0;
   border: 0;
   background: none;
-  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  font-size: 13px;
-  letter-spacing: 0.04em;
-  color: #1c1c1c;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: #a8a8a8;
   cursor: pointer;
 }
 
-.op-thinkbar button:active {
+.op-think:active {
   opacity: 0.5;
 }
 
-.op-chev {
-  font-size: 13px;
-  color: #8a8a8a;
+.op-star {
+  font-size: 10px;
   line-height: 1;
+  color: #b8b8b8;
 }
 
-.op-thinktime {
-  margin-left: auto;
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: 10px;
-  letter-spacing: 0.04em;
-  color: #bcbcbc;
+.op-thought {
+  margin-top: 2px;
+  padding: 2px 0 2px 12px;
+  border-left: 2px solid rgba(0, 0, 0, 0.07);
+  font-family: 'Huiwen Mincho', 'Songti SC', serif;
+  font-size: 12.5px;
+  line-height: 1.9;
+  letter-spacing: 0.01em;
+  color: #9c9c9c;
+  animation: msgIn 0.25s ease both;
 }
 
 /* 分隔线 */
