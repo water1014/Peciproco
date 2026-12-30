@@ -48,21 +48,20 @@ jobs:
             cp -r /tmp/bi/blue-imago-main/. public/memory/
             rm -f public/memory/preview.png
             cat >> public/memory/css/book.css <<'CSS'
-
-/* ==== Peciproco 覆盖：素背景、浅书脊、去掉克莱因蓝 ==== */
-:root { --ink: #1c1c1c; --blue: #1c1c1c; }
-body { background: #f7f6f4 !important; }
-.book { background: #fbfaf9 !important; }
-.binding {
-  background: linear-gradient(90deg, #dcdad7 0%, #f0efec 14%, #e8e6e2 26%, transparent 55%, #e4e2de 86%, #d3d1cd 100%) !important;
-  box-shadow: inset -1px 0 rgba(0,0,0,.06), 1px 0 #ffffff !important;
-  opacity: .75 !important;
-}
-.binding::after { background: linear-gradient(90deg, rgba(0,0,0,.04), transparent) !important; }
-CSS
+          /* ==== Peciproco override: plain paper, light spine, no klein blue ==== */
+          :root { --ink: #1c1c1c; --blue: #1c1c1c; }
+          body { background: #f7f6f4 !important; }
+          .book { background: #fbfaf9 !important; }
+          .binding {
+            background: linear-gradient(90deg, #dcdad7 0%, #f0efec 14%, #e8e6e2 26%, transparent 55%, #e4e2de 86%, #d3d1cd 100%) !important;
+            box-shadow: inset -1px 0 rgba(0,0,0,.06), 1px 0 #ffffff !important;
+            opacity: .75 !important;
+          }
+          .binding::after { background: linear-gradient(90deg, rgba(0,0,0,.04), transparent) !important; }
+          CSS
             ls public/memory
           else
-            echo "blue-imago 拉取失败，记忆页会是空的"
+            echo "blue-imago fetch failed"
           fi
 
       - name: Build web (capacitor mode)
@@ -130,6 +129,6 @@ CSS
           git config user.email 'peciproco-bot@users.noreply.github.com'
           git add -A signing || true
           if ! git diff --cached --quiet; then
-            git commit -m '固定签名：signing/peciproco.keystore' || true
+            git commit -m 'signing key' || true
             git push || true
           fi
