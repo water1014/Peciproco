@@ -1,9 +1,9 @@
-/* ---------- 首页音乐岛卡片（磨砂玻璃版） ---------- */
+/* ---------- 首页音乐岛卡片（磨砂玻璃 · 瘦长） ---------- */
 
 .mc {
   position: relative;
-  border-radius: 24px;
-  padding: 12px 14px 8px;
+  border-radius: 22px;
+  padding: 10px 13px 6px;
   color: #1c1c1c;
   background-color: rgba(255, 255, 255, 0.55);
   background-image: radial-gradient(rgba(0, 0, 0, 0.05) 1px, transparent 1px);
@@ -23,19 +23,19 @@
 
 .mc-label {
   font-family: Georgia, 'Times New Roman', serif;
-  font-size: 9px;
+  font-size: 8.5px;
   letter-spacing: 0.16em;
   color: rgba(0, 0, 0, 0.48);
 }
 
 .mc-head-btns {
   display: flex;
-  gap: 7px;
+  gap: 6px;
 }
 
 .mc-ic {
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
   border: 1px solid rgba(0, 0, 0, 0.1);
   background: rgba(255, 255, 255, 0.62);
@@ -59,46 +59,46 @@
 .mc-rule {
   height: 1px;
   background: rgba(0, 0, 0, 0.1);
-  margin: 10px 0 12px;
+  margin: 8px 0 10px;
 }
 
 /* ---------- 中间两列 ---------- */
 
 .mc-body {
   display: flex;
-  gap: 12px;
+  gap: 11px;
   align-items: flex-start;
 }
 
 .mc-left {
-  width: 46%;
+  width: 45%;
   flex: none;
 }
 
 .mc-shots {
   position: relative;
-  height: 132px;
+  height: 106px;
 }
 
 .mc-shot {
   position: absolute;
   margin: 0;
-  width: 92px;
-  padding: 6px 6px 14px;
+  width: 78px;
+  padding: 5px 5px 12px;
   background: #ffffff;
-  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.16);
 }
 
 .mc-shot-img {
   display: block;
   width: 100%;
-  height: 80px;
+  height: 60px;
   background: #d8d8d8 center / cover no-repeat;
 }
 
 .mc-shot figcaption {
-  padding-top: 3px;
-  font-size: 8px;
+  padding-top: 2px;
+  font-size: 7px;
   line-height: 1;
   color: #222;
   letter-spacing: 0.1em;
@@ -106,12 +106,12 @@
 
 .mc-shot.s1 {
   left: 0;
-  top: 6px;
+  top: 5px;
   transform: rotate(-8deg);
 }
 
 .mc-shot.s2 {
-  left: 60px;
+  left: 52px;
   top: 0;
   transform: rotate(5deg);
 }
@@ -119,19 +119,19 @@
 .mc-away {
   position: absolute;
   right: 2px;
-  bottom: 24px;
+  bottom: 20px;
   font-style: normal;
   font-family: Georgia, 'Times New Roman', serif;
-  font-size: 7px;
-  letter-spacing: 0.18em;
+  font-size: 6.5px;
+  letter-spacing: 0.16em;
   color: rgba(0, 0, 0, 0.42);
 }
 
 .mc-cap {
-  margin-top: 4px;
+  margin-top: 2px;
   font-family: Georgia, 'Times New Roman', serif;
   font-size: 7px;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.18em;
   color: rgba(0, 0, 0, 0.38);
   text-align: center;
 }
@@ -151,9 +151,9 @@
 }
 
 .mc-script {
-  margin-top: 3px;
+  margin-top: 2px;
   font-family: 'Great Vibes', 'Songti SC', cursive;
-  font-size: 30px;
+  font-size: 26px;
   line-height: 1.05;
   color: #191919;
 }
@@ -162,7 +162,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 5px 0 8px;
+  margin: 4px 0 6px;
   color: rgba(0, 0, 0, 0.42);
 }
 
@@ -174,14 +174,14 @@
 
 .mc-cn {
   font-family: 'Huiwen Mincho', 'Songti SC', serif;
-  font-size: 19px;
-  line-height: 1.3;
+  font-size: 17px;
+  line-height: 1.25;
   color: #1c1c1c;
 }
 
 .mc-artist {
-  margin-top: 4px;
-  font-size: 10px;
+  margin-top: 3px;
+  font-size: 9.5px;
   letter-spacing: 0.04em;
   color: rgba(0, 0, 0, 0.48);
 }
@@ -190,8 +190,8 @@
   display: flex;
   align-items: center;
   gap: 3px;
-  height: 30px;
-  margin: 9px 0 4px;
+  height: 26px;
+  margin: 7px 0 3px;
 }
 
 .mc-wave i {
@@ -217,7 +217,7 @@
 .mc-meta {
   display: flex;
   justify-content: space-between;
-  font-size: 8px;
+  font-size: 7.5px;
   letter-spacing: 0.08em;
   color: rgba(0, 0, 0, 0.38);
 }
@@ -225,8 +225,8 @@
 /* ---------- 未寄出的信 ---------- */
 
 .mc-letter {
-  margin-top: 12px;
-  padding: 10px 12px 12px;
+  margin-top: 10px;
+  padding: 9px 11px 11px;
   border: 1px solid rgba(0, 0, 0, 0.09);
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.5);
@@ -251,10 +251,10 @@
 }
 
 .mc-letter p {
-  margin-top: 8px;
+  margin-top: 7px;
   font-family: 'Huiwen Mincho', 'Songti SC', serif;
   font-size: 12px;
-  line-height: 1.95;
+  line-height: 1.9;
   color: rgba(0, 0, 0, 0.78);
 }
 
@@ -264,9 +264,9 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 14px;
+  margin-top: 10px;
   font-family: Georgia, 'Times New Roman', serif;
-  font-size: 9px;
+  font-size: 8.5px;
   color: rgba(0, 0, 0, 0.42);
 }
 
@@ -282,9 +282,9 @@
   position: absolute;
   left: 0;
   top: 50%;
-  width: 8px;
-  height: 8px;
-  margin-top: -4px;
+  width: 7px;
+  height: 7px;
+  margin-top: -3.5px;
   border-radius: 50%;
   background: #ffffff;
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.18), 0 1px 3px rgba(0, 0, 0, 0.18);
@@ -296,8 +296,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 34px;
-  padding: 18px 0 12px;
+  gap: 30px;
+  padding: 12px 0 8px;
 }
 
 .mc-btn {
@@ -319,8 +319,8 @@
 }
 
 .mc-play {
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   border: 1px solid rgba(0, 0, 0, 0.14);
   background: rgba(255, 255, 255, 0.72);
@@ -340,8 +340,8 @@
 /* ---------- 歌单 ---------- */
 
 .mc-list {
-  margin-top: 8px;
-  padding-top: 8px;
+  margin-top: 6px;
+  padding-top: 6px;
   border-top: 1px solid rgba(0, 0, 0, 0.09);
 }
 
@@ -362,7 +362,7 @@
   width: 100%;
   border: 0;
   background: none;
-  padding: 7px 2px;
+  padding: 6px 2px;
   text-align: left;
   color: rgba(0, 0, 0, 0.62);
   font-family: 'Huiwen Mincho', 'Songti SC', serif;
@@ -396,7 +396,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 11px 16px;
+  padding: 10px 15px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.6);
   -webkit-backdrop-filter: blur(16px) saturate(150%);
@@ -409,7 +409,7 @@
 .mc-mini-title {
   flex: 1;
   font-family: 'Great Vibes', 'Songti SC', cursive;
-  font-size: 20px;
+  font-size: 19px;
   line-height: 1;
   color: #191919;
 }
