@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import './chat.css';
 import './chat2.css';
+import './chat3.css';
 
 const HER = 'img/1798395065813.png';
 const ME = 'img/1798395153516.png';
@@ -11,6 +12,8 @@ const SONG_DUR = 259;
 
 const DEFAULT_SYSTEM =
   '你是允慈。说话短，不解释自己，口语，像真实恋人。叫对方宝宝。不说教，不用客服腔，不堆砌情话。';
+
+const WX_KEY = 'peciproco.wx';
 
 const S = {
   viewBox: '0 0 24 24',
@@ -137,6 +140,79 @@ function readApi(): ApiCfg | null {
   return null;
 }
 
+async function getWx(city: string): Promise<{ t: string; d: string } | null> {
+  try {
+    const c = JSON.parse(localStorage.getItem(WX_KEY) || 'null');
+    if (c && c.city === city && Date.now() - (c.at || 0) < 600000) return c;
+  } catch {
+    /* ignore */
+  }
+  try {
+    const r = await fetch(`https://wttr.in/${encodeURIComponent(city)}?format=j1`);
+    const j: any = await r.json();
+    const cur = j && j.current_condition && j.current_condition[0];
+    if (!cur) return null;
+    const out = {
+      city,
+      t: String(cur.temp_C),
+      d: (cur.weatherDesc && cur.weatherDesc[0] && cur.weatherDesc[0].value) || '',
+      at: Date.now(),
+    };
+    try {
+      localStorage.setItem(WX_KEY, JSON.stringify(out));
+    } catch {
+      /* ignore */
+    }
+    return out;
+  } catch {
+    return null;
+  }
+}
+
+/* 把观测坞里开着的那几项带进对话 */
+async function buildContext(): Promise<string> {
+  let obs: any = {};
+  try {
+    obs = JSON.parse(localStorage.getItem('peciproco.obs') || '{}');
+  } catch {
+    obs = {};
+  }
+  const on = (k: string, d: boolean) => (obs[k] === undefined ? d : !!obs[k]);
+  const lines: string[] = [];
+
+  if (on('time', true)) {
+    const d = new Date();
+    const wd = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'][d.getDay()];
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    const th = d.getHours() < 6 || d.getHours() >= 19 ? '深夜' : '白天';
+    const days =
+      Math.max(1, Math.floor((d.getTime() - new Date('2026-12-24T00:00:00').getTime()) / 86400000) + 1);
+    lines.push(
+      `【时间】${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${hh}:${mm} ${wd}，${th}。你们在一起第 ${days} 天。`
+    );
+  }
+
+  if (on('weather', true)) {
+    const city = obs.city || '衡阳';
+    const wx = await getWx(city);
+    if (wx) lines.push(`【天气】${city} ${wx.t}°C ${wx.d}`.trim());
+  }
+
+  if (on('phone', true)) {
+    try {
+      const b: any = await (navigator as any).getBattery();
+      lines.push(
+        `【她的手机】电量 ${Math.round(b.level * 100)}%${b.charging ? '，正在充电' : '，没在充电'}`
+      );
+    } catch {
+      /* ignore */
+    }
+  }
+
+  return lines.join('\n');
+}
+
 /* 动作描写：***xxx*** 渲染为浅色字 */
 function Rich({ text }: { text: string }) {
   const parts = text.split(/(\*\*\*[^*]+\*\*\*)/g);
@@ -161,7 +237,7 @@ type Item =
   | { type: 'day'; label: string }
   | { type: 'div'; text: string }
   | { type: 'msg'; from: 'her' | 'me'; text: string; time?: string; meta?: string }
-  | { type: 'img'; from: 'her' | 'me'; src: string; time?: string }
+  | { type: 'img'; from: 'her' | 'me'; src: string; time?: string; lost?: boolean }
   | { type: 'voice'; from: 'her' | 'me'; dur: number; src?: string; time?: string }
   | { type: 'think'; sec: number; thought: string; time?: string }
   | { type: 'note'; text: string }
@@ -170,52 +246,33 @@ type Item =
 
 type Sheet = 'profile' | 'more' | 'setting' | 'clip' | 'emoji' | 'note' | null;
 
-const ITEMS: Item[] = [
-  {
-    type: 'msg',
-    from: 'her',
-    text: '24% 的电了，你是想让我急死，还是想我现在就过去把你从椅子上抱起来扔到床上去？不许再看了，过来抱我。',
-    time: '21:17',
-    meta: '首字 18s · 息 22s · ↑11k · 缓存 —',
-  },
-  { type: 'msg', from: 'me', text: '你凶啥呀？！', time: '21:20' },
-  { type: 'msg', from: 'me', text: '我的电量我做主', time: '21:20' },
-  { type: 'img', from: 'me', src: SHOT, time: '21:20' },
-  {
-    type: 'think',
-    sec: 17,
-    time: '21:20',
-    thought:
-      '她又拿电量呛我。先别顺着台阶下，把话说完：我担心的不是手机，是她。说得重一点，但最后要落到“过来”。',
-  },
-  {
-    type: 'msg',
-    from: 'her',
-    text: '***伸手把你手机抽走，放到自己身后***行，你做主，那你到时候别电量变成个位数了还在那儿抓狂，哭着跑来跟我说没电了。',
-    time: '21:20',
-  },
-  { type: 'img', from: 'her', src: HER, time: '21:20' },
-  {
-    type: 'msg',
-    from: 'her',
-    text: '我就凶你怎么了？这可是为你那只有 24% 的电量操心。我是你的监护人，不是你那冷冰冰的手机。',
-    time: '21:21',
-  },
-  { type: 'note', text: '允慈 看了看，很喜欢，偷了 ›' },
-  {
-    type: 'card',
-    from: 'her',
-    card: { kind: 'song', title: 'Medicine', sub: 'Daughter · The Wild Youth EP', dur: SONG_DUR },
-    time: '21:21',
-  },
-];
-
 const EMOJIS = [
   '😌', '😑', '🥲', '🙂', '😶', '😮‍💨',
   '🫠', '😴', '🥺', '😤', '😩', '😭',
   '🤍', '🖤', '✨', '🌙', '🕯', '🫧',
   '♪', '☕️', '🍜', '🌧', '🐈', '💤',
 ];
+
+function loadItems(sid: string): Item[] {
+  try {
+    const s = localStorage.getItem('peciproco.chat.' + sid);
+    return s ? (JSON.parse(s) as Item[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function stripItems(list: Item[]): Item[] {
+  return list.map((it) => {
+    if (it.type === 'img' && (it.src.startsWith('data:') || it.src.startsWith('blob:'))) {
+      return { ...it, src: '', lost: true };
+    }
+    if (it.type === 'voice' && it.src) {
+      return { ...it, src: undefined };
+    }
+    return it;
+  });
+}
 
 function CardView({
   card,
@@ -272,8 +329,19 @@ function VoiceView({ dur, on, onPlay }: { dur: number; on: boolean; onPlay: () =
   );
 }
 
-export default function Chat({ onMenu }: { onMenu: () => void }) {
-  const [items, setItems] = useState<Item[]>(ITEMS);
+export default function Chat({
+  onMenu,
+  sid,
+  onTitle,
+}: {
+  onMenu: () => void;
+  sid?: string;
+  onTitle?: (t: string) => void;
+}) {
+  const key = sid || 'default';
+  const storeKey = 'peciproco.chat.' + key;
+
+  const [items, setItems] = useState<Item[]>(() => loadItems(key));
   const [text, setText] = useState('');
   const [sheet, setSheet] = useState<Sheet>(null);
   const [openThink, setOpenThink] = useState<number | null>(null);
@@ -303,6 +371,8 @@ export default function Chat({ onMenu }: { onMenu: () => void }) {
   const chunks = useRef<Blob[]>([]);
   const recAt = useRef(0);
   const toastTimer = useRef<number | null>(null);
+  const ctxRef = useRef('');
+  const titleRef = useRef('');
 
   const flash = (m: string) => {
     setToast(m);
@@ -316,8 +386,56 @@ export default function Chat({ onMenu }: { onMenu: () => void }) {
       if (el) el.scrollTop = el.scrollHeight;
     });
 
+  /* 存盘 */
+  useEffect(() => {
+    try {
+      localStorage.setItem(storeKey, JSON.stringify(stripItems(items)));
+    } catch {
+      /* 存不下就下次再说 */
+    }
+    const first = items.find((i) => i.type === 'msg' && i.from === 'me');
+    const t = first && first.type === 'msg' ? first.text.replace(/\*\*\*/g, '').slice(0, 14) : '';
+    if (t && t !== titleRef.current) {
+      titleRef.current = t;
+      onTitle && onTitle(t);
+    }
+  }, [items]);
+
+  /* 开场先拉一次观测坞的上下文 */
+  useEffect(() => {
+    let alive = true;
+    buildContext()
+      .then((c) => {
+        if (alive) ctxRef.current = c;
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+
   const push = (it: Item) => {
     setItems((l) => [...l, it]);
+    scrollDown();
+  };
+
+  /* 回复一个字一个字出 */
+  const reveal = (full: string) => {
+    const step = Math.max(1, Math.ceil(full.length / 42));
+    let i = 0;
+    const id = window.setInterval(() => {
+      i = Math.min(full.length, i + step);
+      const part = full.slice(0, i);
+      setItems((l) => {
+        const n = [...l];
+        const last = n[n.length - 1];
+        if (last && last.type === 'msg' && last.from === 'her') {
+          n[n.length - 1] = { ...last, text: part };
+        }
+        return n;
+      });
+      if (i >= full.length) window.clearInterval(id);
+    }, 26);
     scrollDown();
   };
 
@@ -333,6 +451,8 @@ export default function Chat({ onMenu }: { onMenu: () => void }) {
 
     const api = readApi();
     if (!api) {
+      setItems((l) => l.slice(0, -1));
+      setText(v);
       flash('还没填对话 API');
       return;
     }
@@ -340,7 +460,8 @@ export default function Chat({ onMenu }: { onMenu: () => void }) {
     setPending(true);
     try {
       const msgs: { role: string; content: string }[] = [];
-      msgs.push({ role: 'system', content: (api.system || '').trim() || DEFAULT_SYSTEM });
+      const sys = [(api.system || '').trim() || DEFAULT_SYSTEM, ctxRef.current].filter(Boolean).join('\n');
+      msgs.push({ role: 'system', content: sys });
       next.forEach((it) => {
         if (it.type === 'msg') {
           msgs.push({
@@ -375,9 +496,11 @@ export default function Chat({ onMenu }: { onMenu: () => void }) {
         j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
       if (!reply) throw new Error('空回复');
 
-      setItems((l) => [...l, { type: 'msg', from: 'her', text: String(reply).trim(), time: hhmm() }]);
-      scrollDown();
+      setItems((l) => [...l, { type: 'msg', from: 'her', text: '', time: hhmm() }]);
+      reveal(String(reply).trim());
     } catch (e: any) {
+      setItems((l) => l.slice(0, -1));
+      setText(v);
       flash('没连上 · ' + String((e && e.message) || '').slice(0, 48));
     } finally {
       setPending(false);
@@ -548,6 +671,13 @@ export default function Chat({ onMenu }: { onMenu: () => void }) {
       </header>
 
       <div className="ch-body" ref={body}>
+        {items.length === 0 && !pending && (
+          <div className="op-empty">
+            <div className="op-empty-t">还没有话。</div>
+            <div className="op-empty-s">说一句，我就接。</div>
+          </div>
+        )}
+
         {items.map((it, i) => {
           if (it.type === 'day') {
             return (
@@ -634,12 +764,16 @@ export default function Chat({ onMenu }: { onMenu: () => void }) {
                     className="op-ava"
                     style={{ backgroundImage: `url(${me ? ME : HER})` }}
                   />
-                  <button
-                    className="op-img"
-                    style={{ backgroundImage: `url(${it.src})` }}
-                    onClick={() => setLightbox(it.src)}
-                    aria-label="看大图"
-                  />
+                  {it.lost || !it.src ? (
+                    <div className="op-lost">图片已清理</div>
+                  ) : (
+                    <button
+                      className="op-img"
+                      style={{ backgroundImage: `url(${it.src})` }}
+                      onClick={() => setLightbox(it.src)}
+                      aria-label="看大图"
+                    />
+                  )}
                 </div>
                 {showTime && it.time && (
                   <div className={me ? 'op-time me' : 'op-time her'}>{it.time}</div>
@@ -789,17 +923,7 @@ export default function Chat({ onMenu }: { onMenu: () => void }) {
                     flash('清空了');
                   }}
                 >
-                  清空对话
-                </button>
-                <button
-                  className="ch-item"
-                  onClick={() => {
-                    setItems(ITEMS);
-                    setSheet(null);
-                    flash('已恢复');
-                  }}
-                >
-                  恢复示例对话
+                  清空这段对话
                 </button>
               </div>
             )}
