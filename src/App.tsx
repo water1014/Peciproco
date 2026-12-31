@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { App as CapApp } from '@capacitor/app';
 import Chat from './Chat';
 import Settings from './Settings';
 import MusicCard from './MusicCard';
 import Memory from './Memory';
 import './boost.css';
+import './gesture.css';
 
 type Tab = 'chat' | 'diary' | 'home' | 'memory' | 'settings';
 
@@ -236,6 +238,40 @@ export default function App() {
   const [tab, setTab] = useState<Tab>('home');
   const [menu, setMenu] = useState(false);
 
+  /* 给返回手势用：拿到最新的 tab / menu */
+  const stateRef = useRef({ tab: 'home' as Tab, menu: false });
+  stateRef.current = { tab, menu };
+
+  /* 手势返回：先收抽屉，再回首页，最后最小化，不直接退 App */
+  useEffect(() => {
+    let sub: any = null;
+    try {
+      const p: any = CapApp.addListener('backButton', () => {
+        const s = stateRef.current;
+        if (s.menu) {
+          setMenu(false);
+          return;
+        }
+        if (s.tab !== 'home') {
+          setTab('home');
+          return;
+        }
+        if (CapApp.minimizeApp) CapApp.minimizeApp();
+      });
+      if (p && p.then) p.then((r: any) => (sub = r)).catch(() => {});
+    } catch {
+      /* 浏览器里没有这个插件，忽略 */
+    }
+    return () => {
+      try {
+        if (sub && sub.remove) sub.remove();
+      } catch {
+        /* ignore */
+      }
+    };
+  }, []);
+
+  /* 抽屉手势：只能从左边缘 26px 内起手，避开 vivo 的系统返回手势 */
   useEffect(() => {
     let sx = 0;
     let sy = 0;
@@ -256,10 +292,13 @@ export default function App() {
       if (!t) return;
       const dx = t.clientX - sx;
       const dy = t.clientY - sy;
-      if (Math.abs(dx) < 56) return;
+      if (Math.abs(dy) > 70) return;
       if (Math.abs(dy) > Math.abs(dx) * 0.8) return;
-      if (dx > 0 && !menu) setMenu(true);
-      else if (dx < 0 && menu) setMenu(false);
+      if (menu) {
+        if (dx < -50) setMenu(false);
+        return;
+      }
+      if (sx <= 26 && dx >= 46) setMenu(true);
     };
 
     window.addEventListener('touchstart', onStart, { passive: true });
