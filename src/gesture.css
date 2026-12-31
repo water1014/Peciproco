@@ -1,0 +1,40 @@
+/*ios*/
+
+/* ---------- vivo / 全面屏手势适配 ---------- */
+
+html,
+body,
+#root {
+  overscroll-behavior-x: none;
+}
+
+/* 抬手即点，去掉延迟与双击缩放的干扰 */
+button,
+.ch-item,
+.sy-item,
+.as-row,
+.tb {
+  touch-action: manipulation;
+}
+
+/* 底部弹层避开系统手势条 */
+.ch-sheet {
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+}
+
+/* 底部胶囊与手势条保持距离 */
+.tabbar {
+  margin-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+}
+
+/* 输入栏下方预留手势区，避免被上滑回桌面误触 */
+.ch-compose {
+  padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+}
+
+/* 手势区内的滑动别被阅读区吃掉 */
+.ch-body,
+.sy-scroll,
+.home {
+  -webkit-overflow-scrolling: touch;
+}
