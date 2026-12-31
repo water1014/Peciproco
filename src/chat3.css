@@ -1,0 +1,58 @@
+/* ---------- 空对话 / 会话列表 ---------- */
+
+.op-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 48px 0;
+  animation: msgIn 0.4s ease both;
+}
+
+.op-empty-t {
+  font-family: 'Huiwen Mincho', 'Songti SC', serif;
+  font-size: 15px;
+  letter-spacing: 0.1em;
+  color: #b4b4b4;
+}
+
+.op-empty-s {
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  color: #c8c8c8;
+}
+
+.op-lost {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 150px;
+  height: 110px;
+  border-radius: 16px;
+  background: rgba(0, 0, 0, 0.04);
+  font-size: 11px;
+  color: #b0b0b0;
+  letter-spacing: 0.06em;
+}
+
+.dr-session-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mem-credit {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 5;
+  text-align: center;
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  color: rgba(0, 0, 0, 0.26);
+  pointer-events: none;
+}
