@@ -140,6 +140,63 @@ function readApi(): ApiCfg | null {
   return null;
 }
 
+/* 取思考过程：reasoning_content / reasoning / thinking / 正文里的 think 标签 */
+function pickThinking(j: any, content: any): { thought: string; text: string } {
+  const m = j && j.choices && j.choices[0] && j.choices[0].message;
+  let thought = '';
+  let body = '';
+
+  if (Array.isArray(content)) {
+    const bits: string[] = [];
+    const ths: string[] = [];
+    content.forEach((p: any) => {
+      if (typeof p === 'string') {
+        bits.push(p);
+        return;
+      }
+      if (!p) return;
+      if (p.thinking || (p.type && /think/i.test(String(p.type)))) {
+        ths.push(String(p.thinking || p.text || ''));
+      } else {
+        bits.push(String(p.text || ''));
+      }
+    });
+    body = bits.join('');
+    thought = ths.join('\n').trim();
+  } else {
+    body = String(content == null ? '' : content);
+  }
+
+  if (!thought && m) {
+    let r: any = m.reasoning_content ?? m.reasoning ?? m.thinking ?? '';
+    if (Array.isArray(r)) {
+      r = r
+        .map((x: any) =>
+          typeof x === 'string' ? x : (x && (x.text || x.reasoning || x.summary)) || ''
+        )
+        .join('\n');
+    }
+    if (!r && Array.isArray(m.reasoning_details)) {
+      r = m.reasoning_details
+        .map((x: any) => (x && (x.text || x.summary)) || '')
+        .filter(Boolean)
+        .join('\n');
+    }
+    thought = String(r || '').trim();
+  }
+
+  if (!thought) {
+    const k = body.match(/<think(?:ing)?>([\s\S]*?)<\/think(?:ing)?>/i);
+    if (k) {
+      thought = k[1].trim();
+      const at = k.index || 0;
+      body = (body.slice(0, at) + body.slice(at + k[0].length)).trim();
+    }
+  }
+
+  return { thought, text: body.trim() };
+}
+
 async function getWx(city: string): Promise<{ t: string; d: string } | null> {
   try {
     const c = JSON.parse(localStorage.getItem(WX_KEY) || 'null');
@@ -236,7 +293,15 @@ type Card = { kind: 'song'; title: string; sub: string; dur: number };
 type Item =
   | { type: 'day'; label: string }
   | { type: 'div'; text: string }
-  | { type: 'msg'; from: 'her' | 'me'; text: string; time?: string; meta?: string }
+  | {
+      type: 'msg';
+      from: 'her' | 'me';
+      text: string;
+      time?: string;
+      meta?: string;
+      think?: string;
+      thinkSec?: number;
+    }
   | { type: 'img'; from: 'her' | 'me'; src: string; time?: string; lost?: boolean }
   | { type: 'voice'; from: 'her' | 'me'; dur: number; src?: string; time?: string }
   | { type: 'think'; sec: number; thought: string; time?: string }
@@ -458,6 +523,7 @@ export default function Chat({
     }
 
     setPending(true);
+    const t0 = Date.now();
     try {
       const msgs: { role: string; content: string }[] = [];
       const sys = [(api.system || '').trim() || DEFAULT_SYSTEM, ctxRef.current].filter(Boolean).join('\n');
@@ -492,12 +558,23 @@ export default function Chat({
       }
 
       const j: any = await r.json();
-      const reply =
-        j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
-      if (!reply) throw new Error('空回复');
+      const m = j && j.choices && j.choices[0] && j.choices[0].message;
+      const pick = pickThinking(j, m && m.content);
+      if (!pick.text) throw new Error('空回复');
 
-      setItems((l) => [...l, { type: 'msg', from: 'her', text: '', time: hhmm() }]);
-      reveal(String(reply).trim());
+      const sec = Math.max(1, Math.round((Date.now() - t0) / 1000));
+      setItems((l) => [
+        ...l,
+        {
+          type: 'msg',
+          from: 'her',
+          text: '',
+          time: hhmm(),
+          think: pick.thought || undefined,
+          thinkSec: pick.thought ? sec : undefined,
+        },
+      ]);
+      reveal(pick.text);
     } catch (e: any) {
       setItems((l) => l.slice(0, -1));
       setText(v);
@@ -726,7 +803,7 @@ export default function Chat({
                   aria-label="Thinking"
                 >
                   <span className="op-star">✦</span>
-                  Thinking
+                  Think {it.sec}s
                 </button>
                 {open && <div className="op-thought">{it.thought}</div>}
               </div>
@@ -806,8 +883,22 @@ export default function Chat({
           }
 
           const me = it.from === 'me';
+          const hasThink = !me && !!it.think;
+          const thinkOpen = openThink === i;
           return (
             <div className={me ? 'op-msg me' : 'op-msg her'} key={i}>
+              {hasThink && (
+                <button
+                  className="op-think"
+                  onClick={() => setOpenThink(thinkOpen ? null : i)}
+                  aria-label="Thinking"
+                >
+                  <span className="op-star">✦</span>
+                  {it.thinkSec ? `Think ${it.thinkSec}s` : 'Think'}
+                  <span className={thinkOpen ? 'op-caret open' : 'op-caret'}>⌄</span>
+                </button>
+              )}
+              {hasThink && thinkOpen && <div className="op-thought">{it.think}</div>}
               <div className={me ? 'op-row me' : 'op-row'}>
                 <span className="op-ava" style={{ backgroundImage: `url(${me ? ME : HER})` }} />
                 <div className="op-bubble">
