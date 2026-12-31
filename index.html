@@ -24,6 +24,51 @@
   </head>
   <body>
     <div id="root"></div>
+
+    <script>
+      /* OpenCode Go 需要 x-opencode-session，不然报 400 MissingSessionID */
+      (function () {
+        var raw = window.fetch && window.fetch.bind(window);
+        if (!raw) return;
+        var KEY = 'peciproco.opencode.session';
+        function sid() {
+          var s = '';
+          try {
+            s = localStorage.getItem(KEY) || '';
+          } catch (e) {}
+          if (!s) {
+            s = 'p' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+            try {
+              localStorage.setItem(KEY, s);
+            } catch (e) {}
+          }
+          return s;
+        }
+        window.fetch = function (input, init) {
+          try {
+            var url = typeof input === 'string' ? input : (input && input.url) || '';
+            if (url.indexOf('opencode.ai') >= 0) {
+              var h = (init && init.headers) || {};
+              var obj = {};
+              if (h && typeof h.forEach === 'function') {
+                h.forEach(function (v, k) {
+                  obj[k] = v;
+                });
+              } else {
+                for (var k in h) obj[k] = h[k];
+              }
+              if (!obj['x-opencode-session']) obj['x-opencode-session'] = sid();
+              var n = {};
+              for (var i in init || {}) n[i] = init[i];
+              n.headers = obj;
+              init = n;
+            }
+          } catch (e) {}
+          return raw(input, init);
+        };
+      })();
+    </script>
+
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
