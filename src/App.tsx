@@ -9,6 +9,30 @@ import './gesture.css';
 
 type Tab = 'chat' | 'diary' | 'home' | 'memory' | 'settings';
 
+type Meta = { id: string; title: string; updatedAt: number };
+
+const META_KEY = 'peciproco.meta';
+const CUR_KEY = 'peciproco.cur';
+
+const loadMeta = (): Meta[] => {
+  try {
+    const s = localStorage.getItem(META_KEY);
+    return s ? JSON.parse(s) : [];
+  } catch {
+    return [];
+  }
+};
+
+const saveMeta = (m: Meta[]) => {
+  try {
+    localStorage.setItem(META_KEY, JSON.stringify(m));
+  } catch {
+    /* ignore */
+  }
+};
+
+const newId = () => 's' + Date.now().toString(36);
+
 const TABS: { id: Tab; label: string }[] = [
   { id: 'chat', label: 'Chat' },
   { id: 'diary', label: 'Diary' },
@@ -26,6 +50,9 @@ const DRAWER_MENU: { label: string; img: string; tab?: Tab }[] = [
 
 const WALLPAPER = 'img/1798558405336.png';
 const STATUE = 'img/1798558397094_CocoAI_20261229_233422_1.png';
+
+const WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 function MenuIcon() {
   return (
@@ -102,6 +129,14 @@ function Home({ onMenu }: { onMenu: () => void }) {
   const hh = String(now.getHours()).padStart(2, '0');
   const mm = String(now.getMinutes()).padStart(2, '0');
 
+  let wxText = '';
+  try {
+    const c = JSON.parse(localStorage.getItem('peciproco.wx') || 'null');
+    if (c && Date.now() - (c.at || 0) < 3600000) wxText = `${c.t}° ${c.d || ''}`.trim();
+  } catch {
+    /* ignore */
+  }
+
   return (
     <div className="home">
       <header className="h-head">
@@ -110,13 +145,15 @@ function Home({ onMenu }: { onMenu: () => void }) {
         </button>
         <div className="h-head-main">
           <div className="h-script">Home</div>
-          <div className="h-date">Tuesday, Dec 29</div>
+          <div className="h-date">
+            {WD[now.getDay()]}, {MON[now.getMonth()]} {now.getDate()}
+          </div>
         </div>
         <div className="h-clock">
           <div className="h-time">
             {hh}:{mm}
           </div>
-          <div className="h-weather">9° 多云</div>
+          <div className="h-weather">{wxText || '—'}</div>
         </div>
       </header>
 
@@ -180,10 +217,20 @@ function Drawer({
   open,
   onClose,
   onGo,
+  metas,
+  sid,
+  onPick,
+  onNew,
+  onDel,
 }: {
   open: boolean;
   onClose: () => void;
   onGo: (t: Tab) => void;
+  metas: Meta[];
+  sid: string;
+  onPick: (id: string) => void;
+  onNew: () => void;
+  onDel: (id: string) => void;
 }) {
   if (!open) return null;
   return (
@@ -219,12 +266,32 @@ function Drawer({
         <div className="dr-rule" />
 
         <div className="dr-session-title">会话</div>
-        <button className="dr-new">＋ 新建对话</button>
+        <button className="dr-new" onClick={onNew}>
+          ＋ 新建对话
+        </button>
 
-        <div className="dr-session-row">
-          <span>test</span>
-          <button>删除</button>
-        </div>
+        {metas.map((m) => (
+          <div
+            className="dr-session-row"
+            key={m.id}
+            onClick={() => onPick(m.id)}
+            style={
+              m.id === sid
+                ? { background: 'rgba(0,0,0,0.06)', borderRadius: 10 }
+                : { borderRadius: 10 }
+            }
+          >
+            <span className="dr-session-name">{m.title || '新对话'}</span>
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                onDel(m.id);
+              }}
+            >
+              删除
+            </button>
+          </div>
+        ))}
 
         <div className="dr-art">
           <span style={{ backgroundImage: `url(${STATUE})` }} />
@@ -237,6 +304,79 @@ function Drawer({
 export default function App() {
   const [tab, setTab] = useState<Tab>('home');
   const [menu, setMenu] = useState(false);
+  const [metas, setMetas] = useState<Meta[]>(() => loadMeta());
+  const [sid, setSid] = useState<string>('');
+
+  /* 会话表：没有就建一个 */
+  useEffect(() => {
+    const m = loadMeta();
+    let cur = localStorage.getItem(CUR_KEY) || '';
+    if (m.length === 0) {
+      const id = newId();
+      const first = [{ id, title: '新对话', updatedAt: Date.now() }];
+      saveMeta(first);
+      setMetas(first);
+      setSid(id);
+      localStorage.setItem(CUR_KEY, id);
+      return;
+    }
+    if (!cur || !m.find((x) => x.id === cur)) cur = m[0].id;
+    setMetas(m);
+    setSid(cur);
+    localStorage.setItem(CUR_KEY, cur);
+  }, []);
+
+  const pick = (id: string) => {
+    setSid(id);
+    localStorage.setItem(CUR_KEY, id);
+    setMenu(false);
+    setTab('chat');
+  };
+
+  const newSession = () => {
+    const id = newId();
+    const n = [{ id, title: '新对话', updatedAt: Date.now() }, ...metas];
+    setMetas(n);
+    saveMeta(n);
+    setSid(id);
+    localStorage.setItem(CUR_KEY, id);
+    setMenu(false);
+    setTab('chat');
+  };
+
+  const delSession = (id: string) => {
+    try {
+      localStorage.removeItem('peciproco.chat.' + id);
+    } catch {
+      /* ignore */
+    }
+    const n = metas.filter((x) => x.id !== id);
+    if (n.length === 0) {
+      const nid = newId();
+      const nn = [{ id: nid, title: '新对话', updatedAt: Date.now() }];
+      setMetas(nn);
+      saveMeta(nn);
+      setSid(nid);
+      localStorage.setItem(CUR_KEY, nid);
+      return;
+    }
+    setMetas(n);
+    saveMeta(n);
+    if (id === sid) {
+      setSid(n[0].id);
+      localStorage.setItem(CUR_KEY, n[0].id);
+    }
+  };
+
+  const touchMeta = (title: string) => {
+    setMetas((m) => {
+      const n = m
+        .map((x) => (x.id === sid ? { ...x, title: title || x.title, updatedAt: Date.now() } : x))
+        .sort((a, b) => b.updatedAt - a.updatedAt);
+      saveMeta(n);
+      return n;
+    });
+  };
 
   /* 给返回手势用：拿到最新的 tab / menu */
   const stateRef = useRef({ tab: 'home' as Tab, menu: false });
@@ -260,7 +400,7 @@ export default function App() {
       });
       if (p && p.then) p.then((r: any) => (sub = r)).catch(() => {});
     } catch {
-      /* 浏览器里没有这个插件，忽略 */
+      /* 浏览器里没这个插件，忽略 */
     }
     return () => {
       try {
@@ -323,7 +463,7 @@ export default function App() {
         {tab === 'home' ? (
           <Home onMenu={() => setMenu(true)} />
         ) : tab === 'chat' ? (
-          <Chat onMenu={() => setMenu(true)} />
+          <Chat key={sid} sid={sid} onMenu={() => setMenu(true)} onTitle={touchMeta} />
         ) : tab === 'settings' ? (
           <Settings onMenu={() => setMenu(true)} />
         ) : tab === 'memory' ? (
@@ -353,6 +493,11 @@ export default function App() {
           setTab(t);
           setMenu(false);
         }}
+        metas={metas}
+        sid={sid}
+        onPick={pick}
+        onNew={newSession}
+        onDel={delSession}
       />
     </div>
   );
