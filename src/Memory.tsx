@@ -1,4 +1,5 @@
 import './memory.css';
+import './chat3.css';
 
 function MenuIcon() {
   return (
@@ -28,6 +29,7 @@ export default function Memory({ onMenu }: { onMenu: () => void }) {
           <MenuIcon />
         </button>
       </div>
+      <div className="mem-credit">Blue Imago · 永恒之书　群青 / Vuslat-Y</div>
     </div>
   );
 }
